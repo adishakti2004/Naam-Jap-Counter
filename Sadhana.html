@@ -1,0 +1,3736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A1022" />
+  <title>Sadhana — Omkar &amp; Japa Tracker</title>
+  <style>
+    /* =========================================================================
+     * BASE RESET & DESIGN TOKENS (ZERO EXTERNAL CDN — 100% OFFLINE RELIABLE)
+     * ========================================================================= */
+    :root {
+      --bg-deep: #070B18;
+      --bg-mid: #0D152C;
+      --card-bg: rgba(18, 28, 56, 0.78);
+      --card-border: rgba(148, 163, 184, 0.14);
+      --gold: #F5A623;
+      --gold-light: #FFD073;
+      --gold-dim: rgba(245, 166, 35, 0.16);
+      --emerald: #10B981;
+      --emerald-light: #6EE7B7;
+      --teal: #14B8A6;
+      --teal-light: #5EEAD4;
+      --red: #EF4444;
+      --red-light: #FCA5A5;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(245, 166, 35, 0.12), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(20, 184, 166, 0.10), transparent 45%),
+        linear-gradient(180deg, #0B1226 0%, #070B18 100%);
+      background-attachment: fixed;
+      line-height: 1.4;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+     * LAYOUT SHELL
+     * ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 14px 10px;
+      background: rgba(9, 14, 30, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 166, 35, 0.22), rgba(245, 166, 35, 0.06));
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .brand-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bell-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .bell-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 12px 14px 104px;
+      width: 100%;
+    }
+
+    /* =========================================================================
+     * BOTTOM NAVIGATION
+     * ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 50;
+      background: rgba(8, 13, 28, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      position: relative;
+      transition: color 0.18s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-light);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      width: 24px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    /* =========================================================================
+     * REUSABLE CARDS, FLEX, GRIDS, BUTTONS, INPUTS
+     * ========================================================================= */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .card-tight {
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #FFB838 0%, #F59E0B 55%, #D97706 100%);
+      color: #111827;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.30);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-gold:active { transform: scale(0.97); filter: brightness(0.95); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.1); }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .input-field {
+      width: 100%;
+      min-width: 0;
+      flex: 1;
+      background: rgba(7, 11, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 166, 35, 0.18);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-gold { background: rgba(245, 166, 35, 0.18); color: #FFD073; border: 1px solid rgba(245, 166, 35, 0.36); }
+    .pill-emerald { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.36); }
+    .pill-teal { background: rgba(20, 184, 166, 0.18); color: #5EEAD4; border: 1px solid rgba(20, 184, 166, 0.36); }
+    .pill-red { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.38); }
+    .pill-purple { background: rgba(168, 85, 247, 0.18); color: #E9D5FF; border: 1px solid rgba(168, 85, 247, 0.36); }
+    .pill-muted { background: rgba(148, 163, 184, 0.12); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.2); }
+
+    /* =========================================================================
+     * HOME: MANTRA SWITCHER & WAVY LIQUID PROGRESS BOX
+     * ========================================================================= */
+    .mantra-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: rgba(12, 19, 40, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .mantra-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .mantra-tab.active-om {
+      background: linear-gradient(135deg, rgba(245, 166, 35, 0.22), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(245, 166, 35, 0.42);
+      color: #FFFBEB;
+    }
+
+    .mantra-tab.active-krishna {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(13, 148, 136, 0.12));
+      border: 1px solid rgba(20, 184, 166, 0.42);
+      color: #F0FDFA;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .liquid-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      min-height: 158px;
+      background: linear-gradient(180deg, rgba(16, 25, 52, 0.92), rgba(10, 16, 36, 0.96));
+      border: 1px solid rgba(245, 166, 35, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .liquid-box.complete {
+      border-color: rgba(16, 185, 129, 0.52);
+    }
+
+    .liquid-box.krishna {
+      border-color: rgba(20, 184, 166, 0.42);
+    }
+
+    .liquid-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .liquid-body {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 14px;
+      bottom: 0;
+    }
+
+    .liquid-om .liquid-body {
+      background: linear-gradient(180deg, rgba(245, 166, 35, 0.52) 0%, rgba(180, 83, 9, 0.65) 100%);
+    }
+    .liquid-complete .liquid-body {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.62) 0%, rgba(180, 130, 15, 0.56) 100%);
+    }
+    .liquid-krishna .liquid-body {
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.52) 0%, rgba(15, 118, 110, 0.64) 100%);
+    }
+
+    .wave-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 18px;
+      display: flex;
+    }
+
+    .wave-track.wave-1 {
+      animation: waveSlide 4.5s linear infinite;
+      opacity: 0.92;
+    }
+
+    .wave-track.wave-2 {
+      top: 3px;
+      animation: waveSlideReverse 6.8s linear infinite;
+      opacity: 0.55;
+    }
+
+    .wave-svg {
+      width: 50%;
+      height: 18px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes waveSlideReverse {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .liquid-content {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .liquid-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FDE68A;
+      margin-bottom: 4px;
+    }
+
+    .liquid-count {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .liquid-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .streak-card {
+      background: linear-gradient(180deg, rgba(22, 32, 62, 0.88), rgba(14, 22, 46, 0.92));
+      border: 1px solid rgba(245, 166, 35, 0.24);
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .streak-num {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+     * SANKALP CARDS (HOME)
+     * ========================================================================= */
+    .sankalp-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sankalp-card.done {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.10), rgba(15, 23, 42, 0.86));
+    }
+
+    .sankalp-card.broken {
+      border-color: rgba(239, 68, 68, 0.48);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.12), rgba(15, 23, 42, 0.86));
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F5A623, #10B981);
+      transition: width 0.4s ease;
+    }
+
+    .sankalp-btn {
+      width: 100%;
+      padding: 9px 8px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      transition: transform 0.12s ease;
+    }
+
+    .sankalp-btn:active { transform: scale(0.97); }
+    .sankalp-btn-start { background: rgba(245, 166, 35, 0.16); color: #FDE68A; border: 1px solid rgba(245, 166, 35, 0.36); }
+    .sankalp-btn-mark { background: linear-gradient(135deg, #F59E0B, #D97706); color: #111827; }
+    .sankalp-btn-done { background: linear-gradient(135deg, #10B981, #059669); color: #052E16; }
+    .sankalp-btn-danger { background: rgba(239, 68, 68, 0.22); color: #FECACA; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    /* =========================================================================
+     * INSIGHTS: BAR CHART, MATRIX, CALENDAR
+     * ========================================================================= */
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(10, 16, 34, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active {
+      background: rgba(245, 166, 35, 0.2);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 166, 35, 0.38);
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-pill.active {
+      background: rgba(245, 166, 35, 0.18);
+      color: #FDE68A;
+      border-color: rgba(245, 166, 35, 0.45);
+    }
+
+    /* Dedicated exact-scale plot area so bars & dotted goal line align 100% */
+    .chart-plot-area {
+      position: relative;
+      height: 152px;
+      margin-top: 22px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      padding: 0 2px;
+    }
+
+    .chart-goal-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed rgba(245, 166, 35, 0.72);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .chart-col {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .chart-bar-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 34px;
+      border-radius: 8px 8px 3px 3px;
+      min-height: 4px;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .chart-bar-val {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 800;
+      color: #E2E8F0;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .chart-x-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 7-day Asharamayan & Tratak Matrix with wide 96px label column */
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 96px repeat(7, 1fr);
+      align-items: center;
+      gap: 4px;
+    }
+
+    .matrix-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #E2E8F0;
+      white-space: nowrap;
+    }
+
+    .matrix-dot {
+      width: 26px;
+      height: 26px;
+      margin: 0 auto;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: #475569;
+    }
+
+    .matrix-dot.ash-done {
+      background: rgba(245, 166, 35, 0.20);
+      border-color: rgba(245, 166, 35, 0.65);
+      color: #FDE68A;
+    }
+
+    .matrix-dot.tr-done {
+      background: rgba(20, 184, 166, 0.22);
+      border-color: rgba(20, 184, 166, 0.65);
+      color: #5EEAD4;
+    }
+
+    /* Monthly Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      position: relative;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      color: #CBD5E1;
+    }
+
+    .cal-cell.met { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.55); color: #D1FAE5; }
+    .cal-cell.extra { background: rgba(16, 185, 129, 0.28); border: 1.5px solid #F5A623; color: #FEF3C7; }
+    .cal-cell.partial { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #FDE68A; }
+    .cal-cell.missed { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); color: #FCA5A5; }
+    .cal-cell.kr-active { background: rgba(20, 184, 166, 0.22); border-color: rgba(20, 184, 166, 0.55); color: #CCFBF1; }
+    .cal-cell.today { box-shadow: 0 0 0 2px #F5A623; }
+    .cal-cell.selected { box-shadow: 0 0 0 2px #FFFFFF; }
+    .cal-cell.future { opacity: 0.35; }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .cal-dot-ash { width: 4px; height: 4px; border-radius: 50%; background: #F5A623; }
+    .cal-dot-tr  { width: 4px; height: 4px; border-radius: 50%; background: #2DD4BF; }
+
+    /* =========================================================================
+     * FULL-SCREEN TAP COUNTER & EXACT-POSITION RIPPLE WAVES
+     * ========================================================================= */
+    .tap-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at 50% 45%, #131F42 0%, #070B18 100%);
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .tap-canvas {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .tap-ripple {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.15);
+      animation: rippleWave 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tap-ripple-ring2 {
+      animation: rippleWaveOuter 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tap-float {
+      position: absolute;
+      pointer-events: none;
+      font-size: 20px;
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      animation: floatUpFade 0.68s ease-out forwards;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    @keyframes rippleWave {
+      0%   { width: 32px; height: 32px; opacity: 0.85; transform: translate(-50%, -50%) scale(0.3); }
+      100% { width: 250px; height: 250px; opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+    }
+
+    @keyframes rippleWaveOuter {
+      0%   { width: 24px; height: 24px; opacity: 0.6; transform: translate(-50%, -50%) scale(0.2); }
+      100% { width: 320px; height: 320px; opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+    }
+
+    @keyframes floatUpFade {
+      0%   { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -50%) translateY(-48px) scale(1.15); }
+    }
+
+    /* =========================================================================
+     * MODALS & TOAST
+     * ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 6, 16, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0F172E;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(245, 166, 35, 0.45);
+      color: #F8FAFC;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Toggle Switch */
+    .toggle-btn {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.26);
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.on {
+      background: var(--emerald);
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-btn.on .toggle-knob {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C10.5 7 8 9.5 4 11C7.5 12.5 9.8 15 12 20C14.2 15 16.5 12.5 20 11C16 9.5 13.5 7 12 3Z" fill="#F5A623"/>
+            <circle cx="12" cy="11.5" r="2.2" fill="#FFFBEB"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">SADHANA</div>
+          <div id="headerDate" class="brand-date">Loading...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="headerCityBtn" class="city-pill" onclick="cycleCity()" title="Switch Panchang City">
+          <span style="color:#F5A623;">📍</span>
+          <span id="headerCityName">Nanded</span>
+        </button>
+        <button id="headerBellBtn" class="bell-btn" onclick="openAlertsInfo()" aria-label="Panchang Alerts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="bellDot" class="bell-dot hidden"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN DYNAMIC VIEWPORT -->
+    <main id="mainContent" class="main-content"></main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+        </svg>
+        <span>Insights</span>
+      </button>
+      <button class="nav-btn" data-tab="panchang" onclick="switchTab('panchang')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <span>Panchang</span>
+      </button>
+      <button class="nav-btn" data-tab="awards" onclick="switchTab('awards')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+        <span>Awards</span>
+      </button>
+      <button class="nav-btn" data-tab="more" onclick="switchTab('more')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+        </svg>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULL-SCREEN DIGITAL TAP COUNTER OVERLAY -->
+  <div id="tapOverlay" class="tap-overlay hidden"></div>
+
+  <!-- REUSABLE MODAL CONTAINER -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <!-- HIDDEN FILE INPUT FOR JSON IMPORT -->
+  <input type="file" id="jsonImportInput" accept=".json,application/json,text/plain" class="hidden" onchange="handleImportJSON(event)" />
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+     * 1. CONSTANTS, CITIES & DEFAULT STATE
+     * ========================================================================= */
+    const STORAGE_KEY = 'sadhana_tracker_data';
+    const LEGACY_KEYS = [
+      'sadhana_japa_tracker_v2',
+      'sadhana_japa_tracker_v1',
+      'sadhana_v2',
+      'sadhana_v1',
+      'sadhana_app_state',
+      'sadhanaData',
+    ];
+
+    const CITIES = {
+      nanded: { key: 'nanded', name: 'Nanded', lat: 19.1383, lon: 77.3210 },
+      latur:  { key: 'latur',  name: 'Latur',  lat: 18.4088, lon: 76.5604 },
+      pune:   { key: 'pune',   name: 'Pune',   lat: 18.5204, lon: 73.8567 },
+    };
+
+    const CITY_ORDER = ['nanded', 'latur', 'pune'];
+
+    const DEFAULT_STATE = {
+      settings: {
+        omGoal: 12960,
+        city: 'nanded',
+        notificationsEnabled: false,
+        tapStep: 1,
+        vibrationEnabled: true,
+        soundEnabled: false,
+      },
+      activeMantra: 'om',
+      days: {},
+      asharamayanSankalp: {
+        active: false,
+        startDate: null,
+        completedDates: [],
+        lastBrokenDate: null,
+        completedCount: 0,
+      },
+      tratakSankalp: {
+        active: false,
+        startDate: null,
+        completedDates: [],
+        lastBrokenDate: null,
+        completedCount: 0,
+      },
+      customTithis: [],
+      notifiedDates: {},
+    };
+
+    // UI transient state
+    let state = null;
+    let currentTab = 'home';
+    let insightsMode = 'week';
+    let insightsMantra = 'om';
+    let insightsCalYear = new Date().getFullYear();
+    let insightsCalMonth = new Date().getMonth();
+    let selectedCalDate = null;
+    let panchangFilter = 'all';
+    let awardsFilter = 'all';
+
+    // Tap counter session state
+    let tapSession = {
+      open: false,
+      mantra: 'om',
+      baseCount: 0,
+      added: 0,
+      history: [],
+    };
+
+    let audioCtx = null;
+    let toastTimer = null;
+    const panchangCache = new Map();
+    const upcoming35Cache = new Map();
+
+    /* =========================================================================
+     * 2. DATE, IST & FORMATTING HELPERS
+     * ========================================================================= */
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const MONTHS_LONG  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const DAYS_SHORT   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    function formatDateKeyLocal(dt) {
+      return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+    }
+
+    function getTodayKey() {
+      return formatDateKeyLocal(new Date());
+    }
+
+    function isValidDateKey(k) {
+      return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
+    }
+
+    function dateKeyToUTCDayNum(key) {
+      const [y, m, d] = String(key).split('-').map(Number);
+      return Math.floor(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0) / 86400000);
+    }
+
+    function addDays(key, delta) {
+      const [y, m, d] = String(key).split('-').map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0) + delta * 86400000);
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    }
+
+    function getYesterdayKey() { return addDays(getTodayKey(), -1); }
+    function getTomorrowKey()  { return addDays(getTodayKey(), 1); }
+
+    function parseDateKey(key) {
+      const [y, m, d] = String(key).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
+    }
+
+    function formatReadableDate(key) {
+      const dt = parseDateKey(key);
+      return `${DAYS_SHORT[dt.getDay()]}, ${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}, ${dt.getFullYear()}`;
+    }
+
+    function formatShortDate(key) {
+      const dt = parseDateKey(key);
+      return `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]}`;
+    }
+
+    function fmtIN(n) {
+      return Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+
+    function fmtCompact(n) {
+      const v = Number(n) || 0;
+      if (v >= 100000) return (v / 100000).toFixed(1) + 'L';
+      if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
+      return String(Math.round(v));
+    }
+
+    function escHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+     * 3. DEFENSIVE LOCALSTORAGE MIGRATION, SANITIZATION & PERSISTENCE
+     * ========================================================================= */
+    function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function parseAndMigrateBackup(rawInput) {
+      let parsed = rawInput;
+      if (typeof rawInput === 'string') {
+        try {
+          parsed = JSON.parse(rawInput);
+        } catch (e) {
+          return { ok: false, error: 'Invalid JSON syntax. Please check the file or pasted text.' };
+        }
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        return { ok: false, error: 'Backup must be a valid JSON object.' };
+      }
+
+      const src = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      if (!src.days || typeof src.days !== 'object') {
+        return { ok: false, error: 'Backup is missing valid daily logs ("days").' };
+      }
+
+      const safeDays = {};
+      let dayCount = 0;
+      let totalOm = 0;
+
+      for (const dk of Object.keys(src.days)) {
+        if (!isValidDateKey(dk)) continue;
+        const d = src.days[dk];
+        if (!d || typeof d !== 'object') continue;
+
+        let sessions = [];
+        if (Array.isArray(d.sessions)) {
+          sessions = d.sessions
+            .filter((s) => s && Math.floor(Number(s.count) || 0) > 0)
+            .map((s, idx) => ({
+              id: typeof s.id === 'string' && s.id ? s.id : `s_${dk}_${idx}`,
+              mantra: s.mantra === 'krishna' ? 'krishna' : 'om',
+              count: Math.floor(Number(s.count) || 0),
+              ts: Number(s.ts) || Date.now(),
+              note: typeof s.note === 'string' ? s.note.trim() : '',
+            }));
+        } else {
+          const omVal = Math.max(0, Math.floor(Number(d.om) || 0));
+          const krVal = Math.max(0, Math.floor(Number(d.krishna) || 0));
+          if (omVal > 0) sessions.push({ id: `s_${dk}_om`, mantra: 'om', count: omVal, ts: Date.now(), note: 'Migrated' });
+          if (krVal > 0) sessions.push({ id: `s_${dk}_kr`, mantra: 'krishna', count: krVal, ts: Date.now(), note: 'Migrated' });
+        }
+
+        const asharamayan = Boolean(d.asharamayan);
+        const tratak = Boolean(d.tratak);
+        if (sessions.length > 0 || asharamayan || tratak) {
+          dayCount++;
+          for (const s of sessions) {
+            if (s.mantra === 'om') totalOm += s.count;
+          }
+        }
+        safeDays[dk] = { sessions, asharamayan, tratak };
+      }
+
+      const rawSettings = (src.settings && typeof src.settings === 'object') ? src.settings : {};
+      const safeSettings = {
+        ...DEFAULT_STATE.settings,
+        ...rawSettings,
+      };
+      if (!CITIES[safeSettings.city]) safeSettings.city = 'nanded';
+      safeSettings.omGoal = Math.max(108, Math.floor(Number(safeSettings.omGoal) || 12960));
+      safeSettings.tapStep = Math.max(1, Math.min(1080, Math.floor(Number(safeSettings.tapStep) || 1)));
+      safeSettings.notificationsEnabled = Boolean(safeSettings.notificationsEnabled);
+      safeSettings.vibrationEnabled = rawSettings.vibrationEnabled !== undefined ? Boolean(rawSettings.vibrationEnabled) : true;
+      safeSettings.soundEnabled = Boolean(safeSettings.soundEnabled);
+
+      const rawAsh = src.asharamayanSankalp || (src.sankalp && src.sankalp.asharamayan) || {};
+      const rawTr  = src.tratakSankalp      || (src.sankalp && src.sankalp.tratak)      || {};
+      const rawCustom = Array.isArray(src.customTithis) ? src.customTithis : (Array.isArray(src.customYogs) ? src.customYogs : []);
+
+      const sanitized = {
+        settings: safeSettings,
+        activeMantra: src.activeMantra === 'krishna' ? 'krishna' : 'om',
+        days: safeDays,
+        asharamayanSankalp: {
+          ...DEFAULT_STATE.asharamayanSankalp,
+          ...(typeof rawAsh === 'object' ? rawAsh : {}),
+          active: Boolean(rawAsh.active),
+          startDate: isValidDateKey(rawAsh.startDate) ? rawAsh.startDate : null,
+          completedDates: Array.isArray(rawAsh.completedDates) ? rawAsh.completedDates.filter(isValidDateKey) : [],
+          lastBrokenDate: isValidDateKey(rawAsh.lastBrokenDate) ? rawAsh.lastBrokenDate : null,
+          completedCount: Math.max(0, Math.floor(Number(rawAsh.completedCount ?? rawAsh.completedSankalpsCount ?? 0) || 0)),
+        },
+        tratakSankalp: {
+          ...DEFAULT_STATE.tratakSankalp,
+          ...(typeof rawTr === 'object' ? rawTr : {}),
+          active: Boolean(rawTr.active),
+          startDate: isValidDateKey(rawTr.startDate) ? rawTr.startDate : null,
+          completedDates: Array.isArray(rawTr.completedDates) ? rawTr.completedDates.filter(isValidDateKey) : [],
+          lastBrokenDate: isValidDateKey(rawTr.lastBrokenDate) ? rawTr.lastBrokenDate : null,
+          completedCount: Math.max(0, Math.floor(Number(rawTr.completedCount || 0) || 0)),
+        },
+        customTithis: rawCustom
+          .filter((c) => c && isValidDateKey(c.date) && typeof c.title === 'string' && c.title.trim())
+          .map((c, idx) => ({
+            id: typeof c.id === 'string' && c.id ? c.id : `ct_${Date.now()}_${idx}`,
+            date: c.date,
+            title: c.title.trim(),
+            timing: typeof c.timing === 'string' && c.timing.trim() ? c.timing.trim() : 'All Day',
+            note: typeof c.note === 'string' ? c.note.trim() : '',
+          })),
+        notifiedDates: (src.notifiedDates && typeof src.notifiedDates === 'object') ? src.notifiedDates : {},
+      };
+
+      return { ok: true, state: sanitized, summary: { dayCount, totalOm } };
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        let migratedFromLegacy = false;
+
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const val = localStorage.getItem(k);
+            if (val) { raw = val; migratedFromLegacy = true; break; }
+          }
+        }
+        if (!raw) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.toLowerCase().startsWith('sadhana') && k !== STORAGE_KEY) {
+              const val = localStorage.getItem(k);
+              if (val) { raw = val; migratedFromLegacy = true; break; }
+            }
+          }
+        }
+
+        if (!raw) return cloneObj(DEFAULT_STATE);
+        const res = parseAndMigrateBackup(raw);
+        if (!res.ok) return cloneObj(DEFAULT_STATE);
+        if (migratedFromLegacy) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(res.state)); } catch (_) {}
+        }
+        return res.state;
+      } catch (err) {
+        console.error('State load error:', err);
+        return cloneObj(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Save error:', err);
+        showToast('Storage full or blocked by browser.');
+      }
+    }
+
+    /* =========================================================================
+     * 4. DAY LOGGING, STREAKS & 100% STRICT SANKALP ENGINE
+     * ========================================================================= */
+    function ensureDay(dk) {
+      if (!state.days[dk]) {
+        state.days[dk] = { sessions: [], asharamayan: false, tratak: false };
+      }
+      if (!Array.isArray(state.days[dk].sessions)) state.days[dk].sessions = [];
+      return state.days[dk];
+    }
+
+    function getDayCount(dk, mantra) {
+      const d = state.days[dk];
+      if (!d || !Array.isArray(d.sessions)) return 0;
+      let sum = 0;
+      for (const s of d.sessions) {
+        if (mantra === 'combined' || s.mantra === mantra) {
+          sum += Number(s.count) || 0;
+        }
+      }
+      return sum;
+    }
+
+    function getLifetimeTotals() {
+      let om = 0, krishna = 0, extraDays = 0, goalDays = 0;
+      const goal = state.settings.omGoal || 12960;
+      for (const dk of Object.keys(state.days)) {
+        const cOm = getDayCount(dk, 'om');
+        const cKr = getDayCount(dk, 'krishna');
+        om += cOm;
+        krishna += cKr;
+        if (cOm >= goal) goalDays++;
+        if (cOm >= goal + 108) extraDays++;
+      }
+      return { om, krishna, combined: om + krishna, goalDays, extraDays };
+    }
+
+    function computeStreaks() {
+      const todayKey = getTodayKey();
+      const yestKey = getYesterdayKey();
+      const goal = state.settings.omGoal || 12960;
+
+      // Current Strict Streak (Om >= goal)
+      let strictCurrent = 0;
+      let cur = getDayCount(todayKey, 'om') >= goal ? todayKey : (getDayCount(yestKey, 'om') >= goal ? yestKey : null);
+      let guard = 0;
+      while (cur && getDayCount(cur, 'om') >= goal && guard < 3650) {
+        strictCurrent++;
+        cur = addDays(cur, -1);
+        guard++;
+      }
+
+      // Current Loose Streak (any japa > 0)
+      let looseCurrent = 0;
+      let lcur = getDayCount(todayKey, 'combined') > 0 ? todayKey : (getDayCount(yestKey, 'combined') > 0 ? yestKey : null);
+      guard = 0;
+      while (lcur && getDayCount(lcur, 'combined') > 0 && guard < 3650) {
+        looseCurrent++;
+        lcur = addDays(lcur, -1);
+        guard++;
+      }
+
+      // Best Strict & Best Loose ever (exact UTC day diff)
+      const allKeys = Object.keys(state.days).filter(isValidDateKey).sort();
+      let strictBest = strictCurrent;
+      let looseBest = looseCurrent;
+      let sRun = 0, sPrev = null;
+      let lRun = 0, lPrev = null;
+
+      for (const dk of allKeys) {
+        const dayNum = dateKeyToUTCDayNum(dk);
+        if (getDayCount(dk, 'om') >= goal) {
+          sRun = (sPrev !== null && dayNum - sPrev === 1) ? sRun + 1 : 1;
+          sPrev = dayNum;
+          if (sRun > strictBest) strictBest = sRun;
+        }
+        if (getDayCount(dk, 'combined') > 0) {
+          lRun = (lPrev !== null && dayNum - lPrev === 1) ? lRun + 1 : 1;
+          lPrev = dayNum;
+          if (lRun > looseBest) looseBest = lRun;
+        }
+      }
+
+      return { strictCurrent, strictBest, looseCurrent, looseBest };
+    }
+
+    /** Computes TRUE unbroken consecutive streak (current & best ever) for Asharamayan / Tratak. */
+    function getStrictSankalpStats(type) {
+      const field = type === 'asharamayan' ? 'asharamayan' : 'tratak';
+      const todayKey = getTodayKey();
+      const yestKey = getYesterdayKey();
+
+      // 1. Current unbroken consecutive run ending Today (if done) or Yesterday (if Today pending)
+      const currentRunDates = [];
+      let cur = state.days[todayKey]?.[field] ? todayKey : (state.days[yestKey]?.[field] ? yestKey : null);
+      let guard = 0;
+      while (cur && state.days[cur]?.[field] && guard < 2000) {
+        currentRunDates.push(cur);
+        cur = addDays(cur, -1);
+        guard++;
+      }
+      currentRunDates.reverse();
+
+      // 2. Best unbroken consecutive run ever achieved (strict 1-day UTC diff)
+      const doneKeys = Object.keys(state.days)
+        .filter((dk) => isValidDateKey(dk) && Boolean(state.days[dk]?.[field]))
+        .sort();
+      let bestStrict = currentRunDates.length;
+      let run = 0;
+      let prevDayNum = null;
+      for (const dk of doneKeys) {
+        const dayNum = dateKeyToUTCDayNum(dk);
+        run = (prevDayNum !== null && dayNum - prevDayNum === 1) ? run + 1 : 1;
+        prevDayNum = dayNum;
+        if (run > bestStrict) bestStrict = run;
+      }
+
+      return {
+        currentStreak: currentRunDates.length,
+        bestStrict,
+        currentRunDates,
+        effectiveStartDate: currentRunDates[0] || null,
+      };
+    }
+
+    /** 100% STRICT Sankalp Evaluator for Asharamayan (108d) & Tratak (40d). */
+    function evaluateSankalp(type) {
+      const isAsh = type === 'asharamayan';
+      const sk = isAsh ? state.asharamayanSankalp : state.tratakSankalp;
+      const targetDays = isAsh ? 108 : 40;
+      const field = isAsh ? 'asharamayan' : 'tratak';
+      const todayKey = getTodayKey();
+      const yestKey = getYesterdayKey();
+      const stats = getStrictSankalpStats(type);
+
+      if (!sk.active) {
+        return {
+          active: false,
+          status: sk.lastBrokenDate ? 'broken_older' : 'inactive',
+          doneCount: 0,
+          targetDays,
+          effectiveStartDate: null,
+          firstMissedDate: sk.lastBrokenDate || null,
+        };
+      }
+
+      // Auto-heal stale startDate to the start of the true unbroken consecutive run
+      if (stats.currentStreak > 0 && stats.effectiveStartDate) {
+        sk.startDate = stats.effectiveStartDate;
+        sk.completedDates = stats.currentRunDates;
+        sk.lastBrokenDate = null;
+      }
+
+      // Case A: Today is done -> unbroken run ending Today
+      if (state.days[todayKey]?.[field]) {
+        if (stats.currentStreak >= targetDays) {
+          sk.completedCount = (sk.completedCount || 0) + 1;
+          sk.active = false;
+          sk.startDate = null;
+          sk.completedDates = [];
+          saveState();
+          showToast(`🎉 ${isAsh ? 'Asharamayan 108-Day' : 'Tratak 40-Day'} Sankalp Complete!`);
+          return { active: false, status: 'inactive', doneCount: 0, targetDays, effectiveStartDate: null, firstMissedDate: null };
+        }
+        return {
+          active: true,
+          status: 'ok',
+          doneCount: stats.currentStreak,
+          targetDays,
+          effectiveStartDate: sk.startDate,
+          firstMissedDate: null,
+        };
+      }
+
+      // Case B: Today not done yet, but Yesterday is done -> alive & pending today
+      if (stats.currentStreak > 0) {
+        return {
+          active: true,
+          status: 'pending_today',
+          doneCount: stats.currentStreak,
+          targetDays,
+          effectiveStartDate: sk.startDate,
+          firstMissedDate: null,
+        };
+      }
+
+      // Case C: Started today, not marked yet
+      if (sk.startDate === todayKey) {
+        sk.completedDates = [];
+        return {
+          active: true,
+          status: 'pending_today',
+          doneCount: 0,
+          targetDays,
+          effectiveStartDate: todayKey,
+          firstMissedDate: null,
+        };
+      }
+
+      // Case D: Both Today & Yesterday missed -> Strict Sankalp broken
+      sk.completedDates = [];
+      sk.lastBrokenDate = yestKey;
+      return {
+        active: true,
+        status: 'broken',
+        doneCount: 0,
+        targetDays,
+        effectiveStartDate: null,
+        firstMissedDate: yestKey,
+      };
+    }
+
+    function startSankalp(type) {
+      const isAsh = type === 'asharamayan';
+      const sk = isAsh ? state.asharamayanSankalp : state.tratakSankalp;
+      sk.active = true;
+      sk.startDate = getTodayKey();
+      sk.completedDates = [];
+      sk.lastBrokenDate = null;
+      evaluateSankalp(type);
+      saveState();
+      renderCurrentTab();
+      showToast(`${isAsh ? 'Asharamayan 108-Day' : 'Tratak 40-Day'} Sankalp started!`);
+    }
+
+    function toggleTodaySankalp(type) {
+      const isAsh = type === 'asharamayan';
+      const field = isAsh ? 'asharamayan' : 'tratak';
+      const sk = isAsh ? state.asharamayanSankalp : state.tratakSankalp;
+      const todayKey = getTodayKey();
+      const day = ensureDay(todayKey);
+      const nextVal = !day[field];
+      day[field] = nextVal;
+
+      if (nextVal && sk.active) {
+        const stats = getStrictSankalpStats(type);
+        sk.startDate = stats.effectiveStartDate || todayKey;
+        sk.lastBrokenDate = null;
+      }
+
+      evaluateSankalp(type);
+      saveState();
+      renderCurrentTab();
+      showToast(`${isAsh ? 'Asharamayan' : 'Tratak'} marked ${nextVal ? 'Done ✓' : 'Pending'}`);
+    }
+
+    function addJapaSession(dk, mantra, count, note) {
+      const c = Math.floor(Number(count) || 0);
+      if (c <= 0) return;
+      const day = ensureDay(dk);
+      day.sessions.push({
+        id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        mantra: mantra === 'krishna' ? 'krishna' : 'om',
+        count: c,
+        ts: Date.now(),
+        note: (note || '').trim(),
+      });
+      saveState();
+    }
+
+    function deleteSession(dk, sessionId) {
+      const d = state.days[dk];
+      if (!d || !Array.isArray(d.sessions)) return;
+      d.sessions = d.sessions.filter((s) => s.id !== sessionId);
+      saveState();
+      renderCurrentTab();
+      showToast('Session removed');
+    }
+
+    /* =========================================================================
+     * 5. PURE-JS SIDEREAL LAHIRI AMANTA PANCHANG ENGINE (NANDED / LATUR / PUNE)
+     * ========================================================================= */
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+    const IST_OFFSET_MS = 5.5 * 3600000;
+
+    const norm360 = (x) => ((x % 360) + 360) % 360;
+
+    const TITHI_NAMES = [
+      'Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami',
+      'Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Purnima',
+      'Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami',
+      'Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Amavasya'
+    ];
+
+    const NAKSHATRA_NAMES = [
+      'Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha',
+      'Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha',
+      'Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'
+    ];
+
+    const YOGA_NAMES = [
+      'Vishkambha','Priti','Ayushman','Saubhagya','Shobhana','Atiganda','Sukarma','Dhriti','Shula',
+      'Ganda','Vriddhi','Dhruva','Vyaghata','Harshana','Vajra','Siddhi','Vyatipaat','Variyana',
+      'Parigha','Shiva','Siddha','Sadhya','Shubha','Shukla','Brahma','Indra','Vaidhriti'
+    ];
+
+    const AMANTA_MAAS = [
+      'Chaitra','Vaishakha','Jyeshtha','Ashadha','Shravana','Bhadrapada',
+      'Ashwin','Kartika','Margashirsha','Pausha','Magha','Phalguna'
+    ];
+
+    const SANKRANTI_INFO = [
+      { name: 'Mesha Sankranti (Vishuva)', mult: 'Vishuva Punyakaal' },
+      { name: 'Vrishabha Sankranti', mult: 'Vishnupadi Punyakaal' },
+      { name: 'Mithuna Sankranti (Shadashiti)', mult: '86,000x Fal • Padma Purana' },
+      { name: 'Karka Sankranti (Dakshinayana)', mult: 'Ayana Punyakaal' },
+      { name: 'Simha Sankranti', mult: 'Vishnupadi Punyakaal' },
+      { name: 'Kanya Sankranti (Shadashiti)', mult: '86,000x Fal • Padma Purana' },
+      { name: 'Tula Sankranti (Vishuva)', mult: 'Vishuva Punyakaal' },
+      { name: 'Vrishchika Sankranti', mult: 'Vishnupadi Punyakaal' },
+      { name: 'Shadashiti — Dhanu Sankranti', mult: '86,000x Fal • Padma Purana' },
+      { name: 'Makar Sankranti (Uttarayana)', mult: 'Mahapunyakaal' },
+      { name: 'Kumbha Sankranti', mult: 'Vishnupadi Punyakaal' },
+      { name: 'Meena Sankranti (Shadashiti)', mult: '86,000x Fal • Padma Purana' },
+    ];
+
+    // Sarvartha Siddhi (weekday 0=Sun..6=Sat -> nakshatra 0-indexed)
+    const SARVARTHA_MAP = {
+      0: [12, 18, 11, 20, 25, 7, 0],
+      1: [21, 3, 4, 7, 16],
+      2: [0, 20, 2, 8],
+      3: [3, 16, 12, 2, 4],
+      4: [26, 16, 0, 6, 7],
+      5: [26, 16, 0, 6, 21],
+      6: [21, 3, 14],
+    };
+
+    // Amrit Siddhi (weekday -> nakshatra)
+    const AMRIT_MAP = {
+      0: [12], 1: [4], 2: [0], 3: [16], 4: [7], 5: [26], 6: [3],
+    };
+
+    function toJD(ms) {
+      return ms / 86400000 + 2440587.5;
+    }
+
+    function getISTDateKey(ms) {
+      const dt = new Date(ms + IST_OFFSET_MS);
+      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    }
+
+    function getISTWeekday(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+    }
+
+    function formatISTTime(ms) {
+      const dt = new Date(ms + IST_OFFSET_MS);
+      let h = dt.getUTCHours();
+      const m = dt.getUTCMinutes();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12;
+      if (h === 0) h = 12;
+      return `${pad2(h)}:${pad2(m)} ${ampm}`;
+    }
+
+    function formatISTSpan(startMs, endMs, baseDateKey) {
+      const sKey = getISTDateKey(startMs);
+      const eKey = getISTDateKey(endMs);
+      const sStr = formatISTTime(startMs);
+      const eStr = formatISTTime(endMs);
+      const sPrefix = sKey !== baseDateKey ? `${formatShortDate(sKey)} ` : '';
+      const ePrefix = eKey !== sKey ? `${formatShortDate(eKey)} ` : '';
+      return `${sPrefix}${sStr} – ${ePrefix}${eStr}`;
+    }
+
+    /** High-accuracy sidereal Lahiri Sun & Moon longitude (degrees 0..360) */
+    function getSiderealCoords(ms) {
+      const jd = toJD(ms);
+      const T = (jd - 2451545.0) / 36525.0;
+
+      // Lahiri Ayanamsa (Chitra Paksha)
+      const ayanamsa = 23.853055 + 1.396971 * T + 0.000308 * T * T;
+
+      // Solar longitude (Meeus)
+      const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+      const M  = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+      const C  = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * DEG)
+               + (0.019993 - 0.000101 * T) * Math.sin(2 * M * DEG)
+               + 0.000289 * Math.sin(3 * M * DEG);
+      const omega = 125.04 - 1934.136 * T;
+      const sunApp = norm360(L0 + C - 0.00569 - 0.00478 * Math.sin(omega * DEG));
+
+      // Lunar longitude (Meeus main periodic terms — accurate to ~2 arcmin)
+      const Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+      const D  = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+      const Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+      const F  = norm360(93.2720950  + 483202.0175233 * T - 0.0036539 * T * T);
+
+      const moonCorr =
+          6.288774 * Math.sin(Mp * DEG)
+        + 1.274027 * Math.sin((2 * D - Mp) * DEG)
+        + 0.658314 * Math.sin(2 * D * DEG)
+        + 0.213618 * Math.sin(2 * Mp * DEG)
+        - 0.185116 * Math.sin(M * DEG)
+        - 0.114332 * Math.sin(2 * F * DEG)
+        + 0.058793 * Math.sin((2 * D - 2 * Mp) * DEG)
+        + 0.057066 * Math.sin((2 * D - M - Mp) * DEG)
+        + 0.053322 * Math.sin((2 * D + Mp) * DEG)
+        + 0.045758 * Math.sin((2 * D - M) * DEG)
+        - 0.040923 * Math.sin((M - Mp) * DEG)
+        - 0.034720 * Math.sin(D * DEG)
+        - 0.030383 * Math.sin((M + Mp) * DEG)
+        + 0.015327 * Math.sin((2 * D - 2 * F) * DEG)
+        - 0.012528 * Math.sin((Mp + 2 * F) * DEG)
+        + 0.010980 * Math.sin((Mp - 2 * F) * DEG);
+
+      const moonApp = norm360(Lp + moonCorr - 0.00478 * Math.sin(omega * DEG));
+
+      const sun = norm360(sunApp - ayanamsa);
+      const moon = norm360(moonApp - ayanamsa);
+
+      return {
+        sun,
+        moon,
+        tithiIdx: Math.floor(norm360(moon - sun) / 12),          // 0..29
+        nakIdx:   Math.floor(moon / (360 / 27)),                 // 0..26
+        yogaIdx:  Math.floor(norm360(sun + moon) / (360 / 27)),  // 0..26
+        rashiIdx: Math.floor(sun / 30),                          // 0..11
+      };
+    }
+
+    /** Local Sunrise & Sunset (UTC ms) for a given IST dateKey & city */
+    function getSunTimes(dateKey, city) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const noonUTC = Date.UTC(y, m - 1, d, 6, 30, 0); // 12:00 IST
+      const n = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000) + 1;
+      const B = (360 / 365) * (n - 81) * DEG;
+      const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); // minutes
+      const decl = 23.44 * Math.sin((360 / 365) * (n - 81) * DEG) * DEG;
+      const latR = city.lat * DEG;
+      const cosH = (Math.sin(-0.833 * DEG) - Math.sin(latR) * Math.sin(decl)) / (Math.cos(latR) * Math.cos(decl));
+      const Hdeg = Math.acos(Math.max(-1, Math.min(1, cosH))) * RAD;
+      const solarNoonMinIST = 720 + 4 * (82.5 - city.lon) - eot;
+      const sunriseMinIST = solarNoonMinIST - Hdeg * 4;
+      const sunsetMinIST  = solarNoonMinIST + Hdeg * 4;
+      const istMidnightUTC = Date.UTC(y, m - 1, d, 0, 0, 0) - IST_OFFSET_MS;
+      return {
+        sunriseMs: istMidnightUTC + Math.round(sunriseMinIST * 60000),
+        sunsetMs:  istMidnightUTC + Math.round(sunsetMinIST * 60000),
+      };
+    }
+
+    /** Binary search (1-minute precision) for exact transition of an index function */
+    function findTransitionMs(tLow, tHigh, indexFn, startVal) {
+      let lo = tLow, hi = tHigh;
+      while (hi - lo > 60000) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (indexFn(mid) === startVal) lo = mid;
+        else hi = mid;
+      }
+      return hi;
+    }
+
+    /** Exact end time of current Tithi / Nakshatra / Yoga starting from t0 */
+    function findElementEndMs(t0, prop) {
+      const startVal = getSiderealCoords(t0)[prop];
+      let t = t0;
+      const step = 3600000; // 1 hour
+      for (let i = 0; i < 36; i++) {
+        const next = t + step;
+        if (getSiderealCoords(next)[prop] !== startVal) {
+          return findTransitionMs(t, next, (x) => getSiderealCoords(x)[prop], startVal);
+        }
+        t = next;
+      }
+      return t0 + 24 * 3600000;
+    }
+
+    /** Amanta Maas name: determined by Sun's Rashi at the upcoming Amavasya */
+    function getAmantaMaas(sunriseMs) {
+      let t = sunriseMs;
+      const step = 6 * 3600000;
+      for (let i = 0; i < 130; i++) {
+        const c = getSiderealCoords(t);
+        if (c.tithiIdx === 29) {
+          // Next Rashi index after Amavasya Sun Rashi corresponds to Amanta Maas
+          return AMANTA_MAAS[(c.rashiIdx + 1) % 12];
+        }
+        t += step;
+      }
+      const fallback = getSiderealCoords(sunriseMs);
+      return AMANTA_MAAS[(fallback.rashiIdx + 1) % 12];
+    }
+
+    function getDayPanchangSummary(dateKey, cityKey) {
+      const ck = `${dateKey}_${cityKey}`;
+      if (panchangCache.has(ck)) return panchangCache.get(ck);
+      const city = CITIES[cityKey] || CITIES.nanded;
+      const sun = getSunTimes(dateKey, city);
+      const c = getSiderealCoords(sun.sunriseMs);
+      const paksha = c.tithiIdx < 15 ? 'Shukla Paksha' : 'Krishna Paksha';
+      const tithiEndMs = findElementEndMs(sun.sunriseMs, 'tithiIdx');
+      const nakEndMs   = findElementEndMs(sun.sunriseMs, 'nakIdx');
+      const yogaEndMs  = findElementEndMs(sun.sunriseMs, 'yogaIdx');
+
+      const res = {
+        dateKey,
+        cityName: city.name,
+        sunriseStr: formatISTTime(sun.sunriseMs),
+        sunsetStr: formatISTTime(sun.sunsetMs),
+        maas: getAmantaMaas(sun.sunriseMs),
+        paksha,
+        tithiName: TITHI_NAMES[c.tithiIdx],
+        tithiEndStr: formatISTTime(tithiEndMs) + (getISTDateKey(tithiEndMs) !== dateKey ? ' (Next)' : ''),
+        nakName: NAKSHATRA_NAMES[c.nakIdx],
+        nakEndStr: formatISTTime(nakEndMs) + (getISTDateKey(nakEndMs) !== dateKey ? ' (Next)' : ''),
+        yogaName: YOGA_NAMES[c.yogaIdx],
+        yogaEndStr: formatISTTime(yogaEndMs) + (getISTDateKey(yogaEndMs) !== dateKey ? ' (Next)' : ''),
+      };
+      panchangCache.set(ck, res);
+      return res;
+    }
+
+    /**
+     * 35-Day Hourly-Scan + 1-Min Binary Search Panchang Event Scanner
+     * Guarantees exact IST civil-date alignment (Today vs Tomorrow bug impossible!)
+     * Detects:
+     *  - 4 Suryagrahan-Tulya Yogs (Ravivar Saptami, Somavati Amavasya, Mangalvari Chaturthi, Budhwari Ashtami)
+     *  - Sankrantis + Punyakaal (incl. Shadashiti Dhanu Sankranti 86,000x)
+     *  - Vyatipaat & Vaidhriti Yog
+     *  - Ravi Pushyamrit & Guru Pushyamrit Yog
+     *  - Amrit Siddhi & Sarvartha Siddhi Yog
+     *  - Key Tithis (Ekadashi, Purnima, Amavasya, Pradosh, Masik Shivaratri)
+     */
+    function scanUpcoming35Days(startDateKey, cityKey) {
+      const ck = `${startDateKey}_${cityKey}`;
+      if (upcoming35Cache.has(ck)) return upcoming35Cache.get(ck);
+
+      const city = CITIES[cityKey] || CITIES.nanded;
+      const events = [];
+      const seenKeys = new Set();
+
+      const pushEv = (ev) => {
+        const key = `${ev.date}|${ev.title}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        events.push(ev);
+      };
+
+      // Precompute sunrises for days -1 .. +36
+      const sunByDay = {};
+      for (let d = -1; d <= 36; d++) {
+        const dk = addDays(startDateKey, d);
+        sunByDay[dk] = getSunTimes(dk, city);
+      }
+
+      // 1) Continuous hourly scan for Vyatipaat, Vaidhriti, and Sankrantis
+      const [sy, sm, sd] = startDateKey.split('-').map(Number);
+      const scanStartMs = Date.UTC(sy, sm - 1, sd, 0, 0, 0) - IST_OFFSET_MS - 18 * 3600000;
+      const scanEndMs   = scanStartMs + 37 * 86400000;
+
+      let prevMs = scanStartMs;
+      let prevC = getSiderealCoords(prevMs);
+
+      for (let t = scanStartMs + 3600000; t <= scanEndMs; t += 3600000) {
+        const curC = getSiderealCoords(t);
+
+        // Vyatipaat (yogaIdx === 16) or Vaidhriti (yogaIdx === 26) start detection
+        if (curC.yogaIdx !== prevC.yogaIdx && (curC.yogaIdx === 16 || curC.yogaIdx === 26)) {
+          const yIdx = curC.yogaIdx;
+          const startMs = findTransitionMs(prevMs, t, (x) => getSiderealCoords(x).yogaIdx, prevC.yogaIdx);
+          const endMs = findElementEndMs(startMs + 60000, 'yogaIdx');
+          const dKey = getISTDateKey(startMs);
+          if (dKey >= startDateKey && dKey <= addDays(startDateKey, 35)) {
+            const isVyati = yIdx === 16;
+            pushEv({
+              date: dKey,
+              title: isVyati ? 'Vyatipaat Yog' : 'Vaidhriti Yog',
+              category: 'vyatipaat',
+              badge: isVyati ? '1,00,000x JAPA' : 'MAHA PUNYA',
+              priority: 1,
+              timing: formatISTSpan(startMs, endMs, dKey),
+              desc: isVyati
+                ? 'Japa, dhyan aur sadhana ka 1 lakh guna fal (Shastra).'
+                : 'Dhyan, maun aur mantra japa ke liye atyant phaldayi yog.',
+            });
+          }
+        }
+
+        // Sankranti detection (Sun Rashi change)
+        if (curC.rashiIdx !== prevC.rashiIdx) {
+          const rIdx = curC.rashiIdx;
+          const exactMs = findTransitionMs(prevMs, t, (x) => getSiderealCoords(x).rashiIdx, prevC.rashiIdx);
+          const dKey = getISTDateKey(exactMs);
+          if (dKey >= startDateKey && dKey <= addDays(startDateKey, 35)) {
+            const info = SANKRANTI_INFO[rIdx];
+            const st = sunByDay[dKey] || getSunTimes(dKey, city);
+            // Punyakaal: ~16 ghatis (~6h 24m) bounded by sunrise/sunset
+            let pStart = exactMs;
+            let pEnd = Math.min(exactMs + 6.4 * 3600000, st.sunsetMs);
+            if (exactMs > st.sunsetMs) {
+              const nextSt = sunByDay[addDays(dKey, 1)] || getSunTimes(addDays(dKey, 1), city);
+              pStart = nextSt.sunriseMs;
+              pEnd = nextSt.sunriseMs + 6.4 * 3600000;
+            } else if (exactMs < st.sunriseMs) {
+              pStart = st.sunriseMs;
+              pEnd = st.sunriseMs + 6.4 * 3600000;
+            }
+            pushEv({
+              date: dKey,
+              title: info.name,
+              category: 'sankranti',
+              badge: info.mult.includes('86,000') ? '86,000x FAL' : 'SANKRANTI',
+              priority: 1,
+              timing: `Punyakaal: ${formatISTSpan(pStart, pEnd, dKey)}`,
+              desc: `${info.mult}. Sankranti moment: ${formatISTTime(exactMs)} IST.`,
+            });
+          }
+        }
+
+        prevMs = t;
+        prevC = curC;
+      }
+
+      // 2) Daily Vedic Vara window (Sunrise -> Next Sunrise) scan for Suryagrahan-Tulya, Pushyamrit, Siddhi, Tithis
+      for (let offset = 0; offset <= 35; offset++) {
+        const dKey = addDays(startDateKey, offset);
+        const nextKey = addDays(dKey, 1);
+        const varaStart = sunByDay[dKey].sunriseMs;
+        const varaEnd   = sunByDay[nextKey].sunriseMs;
+        const wday = getISTWeekday(dKey); // 0=Sun..6=Sat
+
+        // Collect all Tithi segments inside [varaStart, varaEnd]
+        const tithiSegs = [];
+        let cursor = varaStart;
+        while (cursor < varaEnd - 60000) {
+          const idx = getSiderealCoords(cursor).tithiIdx;
+          const endMs = Math.min(varaEnd, findElementEndMs(cursor, 'tithiIdx'));
+          tithiSegs.push({ idx, startMs: cursor, endMs });
+          cursor = endMs + 60000;
+        }
+
+        // Collect all Nakshatra segments inside [varaStart, varaEnd]
+        const nakSegs = [];
+        cursor = varaStart;
+        while (cursor < varaEnd - 60000) {
+          const idx = getSiderealCoords(cursor).nakIdx;
+          const endMs = Math.min(varaEnd, findElementEndMs(cursor, 'nakIdx'));
+          nakSegs.push({ idx, startMs: cursor, endMs });
+          cursor = endMs + 60000;
+        }
+
+        // A. 4 SURYAGRAHAN-TULYA YOGS
+        for (const seg of tithiSegs) {
+          const t15 = seg.idx % 15; // 0=Pratipada..14=Purnima/Amavasya
+          const startDate = getISTDateKey(seg.startMs);
+          if (startDate !== dKey && seg.startMs > varaStart + 60000) {
+            // Overlap starts after midnight — still belongs to this Vedic Vara if before next sunrise,
+            // map civil date accurately so Today/Tomorrow banner never confuses dates
+          }
+          const evDate = getISTDateKey(seg.startMs);
+          if (evDate < startDateKey || evDate > addDays(startDateKey, 35)) continue;
+
+          if (wday === 0 && t15 === 6) {
+            pushEv({
+              date: evDate,
+              title: 'Ravivar Saptami Yog',
+              category: 'suryagrahan',
+              badge: 'SURYAGRAHAN-TULYA',
+              priority: 0,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: 'Suryagrahan-tulya mahaphaldayi yog — Japa, dhyan aur maun ka akshay phal.',
+            });
+          } else if (wday === 1 && seg.idx === 29) {
+            pushEv({
+              date: evDate,
+              title: 'Somavati Amavasya',
+              category: 'suryagrahan',
+              badge: 'SURYAGRAHAN-TULYA',
+              priority: 0,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: 'Suryagrahan-tulya punyadayi Somavati Amavasya — Japa aur dhyan vishesh faldayi.',
+            });
+          } else if (wday === 2 && t15 === 3) {
+            pushEv({
+              date: evDate,
+              title: 'Mangalvari Chaturthi (Angaraki)',
+              category: 'suryagrahan',
+              badge: 'SURYAGRAHAN-TULYA',
+              priority: 0,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: 'Suryagrahan-tulya Mangalvari Chaturthi — Japa aur sankalp siddhi yog.',
+            });
+          } else if (wday === 3 && t15 === 7) {
+            pushEv({
+              date: evDate,
+              title: 'Budhwari Ashtami Yog',
+              category: 'suryagrahan',
+              badge: 'SURYAGRAHAN-TULYA',
+              priority: 0,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: 'Suryagrahan-tulya Budhwari Ashtami — Dhyan, japa aur maun ka prabhav akshay.',
+            });
+          }
+        }
+
+        // B. RAVI/GURU PUSHYAMRIT, AMRIT SIDDHI & SARVARTHA SIDDHI
+        for (const seg of nakSegs) {
+          const evDate = getISTDateKey(seg.startMs);
+          if (evDate < startDateKey || evDate > addDays(startDateKey, 35)) continue;
+
+          if (seg.idx === 7 && (wday === 0 || wday === 4)) {
+            const isRavi = wday === 0;
+            pushEv({
+              date: evDate,
+              title: isRavi ? 'Ravi Pushyamrit Yog' : 'Guru Pushyamrit Yog',
+              category: 'pushya',
+              badge: 'PUSHYAMRIT',
+              priority: 1,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: 'Mantra siddhi, naye sankalp aur japa ke liye sarvashreshtha muhurta.',
+            });
+          } else if ((AMRIT_MAP[wday] || []).includes(seg.idx)) {
+            pushEv({
+              date: evDate,
+              title: 'Amrit Siddhi Yog',
+              category: 'pushya',
+              badge: 'AMRIT SIDDHI',
+              priority: 2,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: `${DAYS_SHORT[wday]} + ${NAKSHATRA_NAMES[seg.idx]} Nakshatra — Sadhana me vishesh vriddhi.`,
+            });
+          } else if ((SARVARTHA_MAP[wday] || []).includes(seg.idx)) {
+            pushEv({
+              date: evDate,
+              title: 'Sarvartha Siddhi Yog',
+              category: 'pushya',
+              badge: 'SIDDHI YOG',
+              priority: 3,
+              timing: formatISTSpan(seg.startMs, seg.endMs, evDate),
+              desc: `${DAYS_SHORT[wday]} + ${NAKSHATRA_NAMES[seg.idx]} Nakshatra — Shubh japa samay.`,
+            });
+          }
+        }
+
+        // C. KEY TITHIS AT SUNRISE (Ekadashi, Purnima, Amavasya, Pradosh, Masik Shivaratri)
+        const riseTithi = tithiSegs[0];
+        if (riseTithi) {
+          const t = riseTithi.idx;
+          const endStr = `Till ${formatISTTime(riseTithi.endMs)}`;
+          if (t === 10 || t === 25) {
+            pushEv({
+              date: dKey,
+              title: t === 10 ? 'Shukla Ekadashi' : 'Krishna Ekadashi',
+              category: 'tithi',
+              badge: 'EKADASHI',
+              priority: 3,
+              timing: endStr,
+              desc: 'Hari bhakti, Omkar japa aur vrat ke liye pavitra tithi.',
+            });
+          } else if (t === 14) {
+            pushEv({
+              date: dKey,
+              title: 'Purnima',
+              category: 'tithi',
+              badge: 'PURNIMA',
+              priority: 2,
+              timing: endStr,
+              desc: 'Purnima par japa, dhyan aur satvik sadhana ka vishesh fal.',
+            });
+          } else if (t === 29) {
+            pushEv({
+              date: dKey,
+              title: 'Amavasya',
+              category: 'tithi',
+              badge: 'AMAVASYA',
+              priority: 2,
+              timing: endStr,
+              desc: 'Antarmukh dhyan aur japa ke liye vishesh tithi.',
+            });
+          } else if (t === 12 || t === 27) {
+            pushEv({
+              date: dKey,
+              title: 'Pradosh Vrat (Trayodashi)',
+              category: 'tithi',
+              badge: 'PRADOSH',
+              priority: 4,
+              timing: endStr,
+              desc: 'Sandhya kaal me Omkar aur Shiv dhyan atyant shubh.',
+            });
+          } else if (t === 28) {
+            pushEv({
+              date: dKey,
+              title: 'Masik Shivaratri',
+              category: 'tithi',
+              badge: 'SHIVARATRI',
+              priority: 3,
+              timing: endStr,
+              desc: 'Nishita kaal me Omkar japa ke liye pavitra ratri.',
+            });
+          }
+        }
+      }
+
+      // 3) Merge User Custom Tithis / Yogs
+      for (const ct of state.customTithis) {
+        if (ct.date >= startDateKey && ct.date <= addDays(startDateKey, 35)) {
+          pushEv({
+            date: ct.date,
+            title: ct.title,
+            category: 'custom',
+            badge: 'CUSTOM',
+            priority: 1,
+            timing: ct.timing || 'All Day',
+            desc: ct.note || 'Custom auspicious day added by you.',
+            customId: ct.id,
+          });
+        }
+      }
+
+      events.sort((a, b) => a.date.localeCompare(b.date) || a.priority - b.priority);
+      upcoming35Cache.set(ck, events);
+      return events;
+    }
+
+    function checkAndSendTomorrowAlert() {
+      const todayKey = getTodayKey();
+      const tomKey = getTomorrowKey();
+      const events = scanUpcoming35Days(todayKey, state.settings.city);
+      const tomEvents = events.filter((e) => e.date === tomKey && e.priority <= 2);
+      const todayEvents = events.filter((e) => e.date === todayKey && e.priority <= 2);
+
+      const dot = document.getElementById('bellDot');
+      if (dot) {
+        if (tomEvents.length > 0 || todayEvents.length > 0) dot.classList.remove('hidden');
+        else dot.classList.add('hidden');
+      }
+
+      if (
+        state.settings.notificationsEnabled &&
+        tomEvents.length > 0 &&
+        !state.notifiedDates[tomKey] &&
+        'Notification' in window &&
+        Notification.permission === 'granted'
+      ) {
+        try {
+          const top = tomEvents[0];
+          new Notification(`Tomorrow: ${top.title}`, {
+            body: `${top.timing} (${CITIES[state.settings.city].name} IST)${tomEvents.length > 1 ? ` +${tomEvents.length - 1} more` : ''}`,
+          });
+          state.notifiedDates[tomKey] = true;
+          saveState();
+        } catch (_) {}
+      }
+    }
+
+    /* =========================================================================
+     * 6. ACHIEVEMENTS (20 SENSIBLE AWARDS — STRICT SANKALP & OMKAR STREAKS)
+     * ========================================================================= */
+    function computeAwards() {
+      const streaks = computeStreaks();
+      const totals = getLifetimeTotals();
+      const ashStats = getStrictSankalpStats('asharamayan');
+      const trStats  = getStrictSankalpStats('tratak');
+
+      // Strict unbroken streak for Sankalp awards (never disconnected lifetime total!)
+      const ashStrict = Math.max(ashStats.currentStreak, ashStats.bestStrict);
+      const trStrict  = Math.max(trStats.currentStreak, trStats.bestStrict);
+      const omBest = streaks.strictBest;
+
+      const list = [
+        // Omkar Strict Streaks
+        { id: 'om_7d',   cat: 'omkar', icon: '🔥', title: '7-Day Niyam',       desc: '7 strict days of 120 Malas',    rarity: 'COMMON',    val: omBest, target: 7 },
+        { id: 'om_21d',  cat: 'omkar', icon: '✨', title: '21-Day Habit',      desc: '21 strict days unbroken',       rarity: 'COMMON',    val: omBest, target: 21 },
+        { id: 'om_49d',  cat: 'omkar', icon: '🔱', title: '7 Weeks Omkar',     desc: '49 strict days (7 weeks)',      rarity: 'RARE',      val: omBest, target: 49 },
+        { id: 'om_90d',  cat: 'omkar', icon: '☀️', title: '3 Months Omkar',    desc: '90 strict days (3 months)',     rarity: 'EPIC',      val: omBest, target: 90 },
+        { id: 'om_180d', cat: 'omkar', icon: '👑', title: '6 Months Omkar',    desc: '180 strict days (6 months)',    rarity: 'EPIC',      val: omBest, target: 180 },
+        { id: 'om_365d', cat: 'omkar', icon: '🕉️', title: '1 Year Omkar',      desc: '365 strict days (1 full year)', rarity: 'LEGENDARY', val: omBest, target: 365 },
+
+        // Strict Sankalp Awards (Asharamayan 108d & Tratak 40d)
+        { id: 'ash_21',  cat: 'sankalp', icon: '📖', title: 'Asharamayan 21d',  desc: '21 strict consecutive days',   rarity: 'COMMON',    val: ashStrict, target: 21 },
+        { id: 'ash_54',  cat: 'sankalp', icon: '🪔', title: 'Asharamayan 54d',  desc: 'Halfway (54/108) strict run',  rarity: 'RARE',      val: ashStrict, target: 54 },
+        { id: 'ash_108', cat: 'sankalp', icon: '🌺', title: 'Asharamayan 108d', desc: 'Complete 108-Day Strict Sankalp', rarity: 'LEGENDARY', val: Math.max(ashStrict, state.asharamayanSankalp.completedCount > 0 ? 108 : 0), target: 108 },
+        { id: 'tr_11',   cat: 'sankalp', icon: '🕯️', title: 'Tratak 11 Days',   desc: '11 strict consecutive days',   rarity: 'COMMON',    val: trStrict, target: 11 },
+        { id: 'tr_21',   cat: 'sankalp', icon: '👁️', title: 'Tratak 21 Days',   desc: '21 strict consecutive days',   rarity: 'RARE',      val: trStrict, target: 21 },
+        { id: 'tr_40',   cat: 'sankalp', icon: '💎', title: 'Tratak 40 Days',   desc: 'Complete 40-Day Strict Sankalp', rarity: 'EPIC',    val: Math.max(trStrict, state.tratakSankalp.completedCount > 0 ? 40 : 0), target: 40 },
+
+        // Milestones
+        { id: 'm_first',  cat: 'milestones', icon: '🪷', title: 'First 120 Malas', desc: 'Complete 1 full daily goal',  rarity: 'COMMON',    val: totals.goalDays,  target: 1 },
+        { id: 'm_extra',  cat: 'milestones', icon: '⚡', title: 'Beyond the Goal', desc: 'Do +1 extra Mala above goal', rarity: 'COMMON',    val: totals.extraDays, target: 1 },
+        { id: 'm_1l',     cat: 'milestones', icon: '📿', title: '1 Lakh Omkar',    desc: '1,00,000 lifetime Om Japa',   rarity: 'COMMON',    val: totals.om,        target: 100000 },
+        { id: 'm_5l',     cat: 'milestones', icon: '🌟', title: '5 Lakh Omkar',    desc: '5,00,000 lifetime Om Japa',   rarity: 'RARE',      val: totals.om,        target: 500000 },
+        { id: 'm_10l',    cat: 'milestones', icon: '🏆', title: '10 Lakh Omkar',   desc: '10,00,000 lifetime Om Japa',  rarity: 'EPIC',      val: totals.om,        target: 1000000 },
+        { id: 'm_25l',    cat: 'milestones', icon: '🌌', title: '25 Lakh Omkar',   desc: '25,00,000 lifetime Om Japa',  rarity: 'EPIC',      val: totals.om,        target: 2500000 },
+        { id: 'm_1cr',    cat: 'milestones', icon: '🌞', title: '1 Crore Omkar',   desc: '1,00,00,000 lifetime Om Japa',rarity: 'LEGENDARY', val: totals.om,        target: 10000000 },
+        { id: 'm_kr108',  cat: 'milestones', icon: '🪈', title: 'Krishna Bhakti',  desc: '10,800 spare-time Krishna Naam', rarity: 'RARE',  val: totals.krishna,   target: 10800 },
+      ];
+
+      return list.map((a) => ({
+        ...a,
+        unlocked: a.val >= a.target,
+        pct: Math.min(100, Math.round((a.val / a.target) * 100)),
+      }));
+    }
+
+    /* =========================================================================
+     * 7. RENDER: HOME TAB (AT-A-GLANCE ABOVE THE FOLD + SMOOTH SCROLL BELOW)
+     * ========================================================================= */
+    function renderHome() {
+      const todayKey = getTodayKey();
+      const yestKey = getYesterdayKey();
+      const tomKey = getTomorrowKey();
+      const isOm = state.activeMantra === 'om';
+      const goal = state.settings.omGoal || 12960;
+      const goalMalas = Math.round(goal / 108);
+
+      const todayOm = getDayCount(todayKey, 'om');
+      const todayKr = getDayCount(todayKey, 'krishna');
+      const yestOm  = getDayCount(yestKey, 'om');
+      const streaks = computeStreaks();
+      const totals  = getLifetimeTotals();
+
+      const ashEval = evaluateSankalp('asharamayan');
+      const trEval  = evaluateSankalp('tratak');
+      const todayDay = state.days[todayKey] || { sessions: [], asharamayan: false, tratak: false };
+
+      // Panchang alert banner (Today or Tomorrow 1-Day Advance)
+      const events = scanUpcoming35Days(todayKey, state.settings.city);
+      const todayYogs = events.filter((e) => e.date === todayKey && e.priority <= 2);
+      const tomYogs   = events.filter((e) => e.date === tomKey   && e.priority <= 2);
+
+      let bannerHtml = '';
+      if (todayYogs.length > 0 || tomYogs.length > 0) {
+        const isTodayBanner = todayYogs.length > 0;
+        const primary = isTodayBanner ? todayYogs[0] : tomYogs[0];
+        const extraCnt = (isTodayBanner ? todayYogs.length : tomYogs.length) - 1;
+        bannerHtml = `
+          <div onclick="switchTab('panchang')" class="card card-tight" style="cursor:pointer; border-color:${isTodayBanner ? 'rgba(245,166,35,0.45)' : 'rgba(20,184,166,0.42)'}; background:${isTodayBanner ? 'linear-gradient(135deg, rgba(245,166,35,0.16), rgba(15,23,42,0.88))' : 'linear-gradient(135deg, rgba(20,184,166,0.15), rgba(15,23,42,0.88))'};">
+            <div class="row-between">
+              <div style="min-width:0;">
+                <div class="row" style="gap:6px; margin-bottom:3px; flex-wrap:wrap;">
+                  <span class="pill ${isTodayBanner ? 'pill-gold' : 'pill-teal'}">${isTodayBanner ? 'TODAY' : 'TOMORROW • 1-DAY ALERT'}</span>
+                  <span style="font-size:10px; font-weight:700; color:#94A3B8;">${escHtml(CITIES[state.settings.city].name)} IST</span>
+                </div>
+                <div style="font-size:14px; font-weight:900; color:#FFFFFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${escHtml(primary.title)}${extraCnt > 0 ? ` <span style="color:#FDE68A; font-size:12px;">+${extraCnt} more</span>` : ''}
+                </div>
+                <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">⏰ ${escHtml(primary.timing)}</div>
+              </div>
+              <div style="width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#FDE68A; font-weight:900;">›</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Wavy Liquid Progress Box calculations
+      const pctOm = Math.min(100, Math.round((todayOm / goal) * 100));
+      const liquidHeightOm = todayOm === 0 ? 12 : Math.max(18, Math.min(104, pctOm + 6));
+      const liquidHeightKr = todayKr === 0 ? 14 : Math.min(88, 22 + Math.round((Math.min(todayKr, 5400) / 5400) * 66));
+      const omComplete = todayOm >= goal;
+      const omExtra = todayOm > goal ? todayOm - goal : 0;
+
+      const waveColor1 = isOm ? (omComplete ? 'rgba(16,185,129,0.62)' : 'rgba(245,166,35,0.52)') : 'rgba(20,184,166,0.52)';
+      const waveColor2 = isOm ? (omComplete ? 'rgba(52,211,153,0.40)' : 'rgba(251,191,36,0.34)') : 'rgba(45,212,191,0.35)';
+      const waveSvg = (fill) => `
+        <svg class="wave-svg" viewBox="0 0 200 18" preserveAspectRatio="none">
+          <path d="M0,10 C40,0 60,18 100,10 C140,2 160,18 200,10 L200,18 L0,18 Z" fill="${fill}"/>
+        </svg>
+      `;
+
+      const renderSankalpCard = (type, icon, label, targetDays, ev, isDoneToday) => {
+        if (!ev.active) {
+          return `
+            <div class="sankalp-card">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <span>${icon}</span>
+                  <span style="font-size:13px; font-weight:800; color:#FFFFFF;">${label}</span>
+                </div>
+                <div style="font-size:11px; color:#94A3B8; margin-top:4px;">${targetDays}-Day Strict Sankalp</div>
+              </div>
+              <button class="sankalp-btn sankalp-btn-start" onclick="startSankalp('${type}')">Start Sankalp</button>
+            </div>
+          `;
+        }
+
+        if (ev.status === 'broken') {
+          return `
+            <div class="sankalp-card broken">
+              <div>
+                <div class="row-between">
+                  <span style="font-size:13px; font-weight:800; color:#FFFFFF;">${icon} ${label}</span>
+                  <span style="font-size:10px; font-weight:800; color:#FCA5A5;">BROKEN</span>
+                </div>
+                <div style="font-size:11px; color:#FECACA; margin-top:3px;">Missed ${formatShortDate(ev.firstMissedDate)}</div>
+              </div>
+              <div class="row" style="gap:5px;">
+                <button class="sankalp-btn sankalp-btn-danger" style="padding:7px 4px; font-size:11px;" onclick="openYesterdayModal()">Fix Yest.</button>
+                <button class="sankalp-btn sankalp-btn-mark" style="padding:7px 4px; font-size:11px;" onclick="toggleTodaySankalp('${type}')">Day 1</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const pct = Math.min(100, Math.round((ev.doneCount / targetDays) * 100));
+        return `
+          <div class="sankalp-card ${isDoneToday ? 'done' : ''}">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#FFFFFF;">${icon} ${label}</div>
+              <div class="row-between" style="margin-top:4px; margin-bottom:5px;">
+                <span style="font-size:12px; font-weight:900; color:${isDoneToday ? '#6EE7B7' : '#FDE68A'};">Day ${ev.doneCount} / ${targetDays}</span>
+                <span style="font-size:10px; font-weight:700; color:#94A3B8;">${pct}%</span>
+              </div>
+              <div class="progress-track"><div class="progress-bar" style="width:${Math.max(pct, ev.doneCount > 0 ? 4 : 0)}%;"></div></div>
+            </div>
+            <button class="sankalp-btn ${isDoneToday ? 'sankalp-btn-done' : 'sankalp-btn-mark'}" onclick="toggleTodaySankalp('${type}')">
+              ${isDoneToday ? 'Done ✓' : 'Mark Done'}
+            </button>
+          </div>
+        `;
+      };
+
+      const sessionsHtml = todayDay.sessions.length === 0
+        ? `<div style="font-size:12px; color:#64748B; text-align:center; padding:10px 0;">No sessions logged yet today. Tap <b>Add Japa</b> or <b>Tap Counter</b> to start.</div>`
+        : todayDay.sessions.slice().reverse().map((s) => {
+            const dt = new Date(s.ts || Date.now());
+            const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const malas = (s.count / 108).toFixed(s.count % 108 === 0 ? 0 : 1);
+            return `
+              <div class="row-between" style="padding:9px 10px; border-radius:12px; background:rgba(7,11,24,0.52); border:1px solid rgba(148,163,184,0.10);">
+                <div class="row" style="gap:9px; min-width:0;">
+                  <span style="font-size:16px;">${s.mantra === 'krishna' ? '🪈' : '🕉️'}</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:800; color:#FFFFFF;">+${fmtIN(s.count)} <span style="font-size:11px; font-weight:600; color:#94A3B8;">(${malas}M)</span></div>
+                    <div style="font-size:10px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${timeStr}${s.note ? ' • ' + escHtml(s.note) : ''}</div>
+                  </div>
+                </div>
+                <button onclick="deleteSession('${todayKey}','${s.id}')" style="width:28px; height:28px; border-radius:8px; background:rgba(239,68,68,0.14); color:#FCA5A5; font-size:13px; font-weight:800; flex-shrink:0;" aria-label="Delete session">✕</button>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="stack">
+          ${bannerHtml}
+
+          <!-- MANTRA SWITCHER -->
+          <div class="mantra-switch">
+            <button class="mantra-tab ${isOm ? 'active-om' : ''}" onclick="setActiveMantra('om')">
+              <span>🕉️ Om</span>
+              <span class="pill pill-gold" style="padding:2px 6px;">${fmtIN(goal)}</span>
+            </button>
+            <button class="mantra-tab ${!isOm ? 'active-krishna' : ''}" onclick="setActiveMantra('krishna')">
+              <span>🪈 Krishna</span>
+              <span class="pill pill-teal" style="padding:2px 6px;">Spare Time</span>
+            </button>
+          </div>
+
+          <!-- HERO: WAVY LIQUID PROGRESS BOX + STRICT STREAK -->
+          <div class="hero-grid">
+            <div class="liquid-box ${isOm ? (omComplete ? 'complete' : '') : 'krishna'}">
+              <div class="liquid-fill ${isOm ? (omComplete ? 'liquid-complete' : 'liquid-om') : 'liquid-krishna'}" style="height:${isOm ? liquidHeightOm : liquidHeightKr}%;">
+                <div class="wave-track wave-1">${waveSvg(waveColor1)}${waveSvg(waveColor1)}</div>
+                <div class="wave-track wave-2">${waveSvg(waveColor2)}${waveSvg(waveColor2)}</div>
+                <div class="liquid-body"></div>
+              </div>
+              <div class="liquid-content">
+                <div class="liquid-label">${isOm ? "TODAY'S OMKAR" : "TODAY'S KRISHNA NAAM"}</div>
+                <div class="liquid-count">${fmtIN(isOm ? todayOm : todayKr)}</div>
+                ${isOm ? `
+                  <div class="liquid-sub">
+                    <span>/ ${fmtIN(goal)}</span>
+                    <span class="pill ${omComplete ? 'pill-emerald' : 'pill-gold'}" style="padding:2px 7px;">${pctOm}%</span>
+                  </div>
+                  <div style="font-size:11px; font-weight:700; color:#E2E8F0; margin-top:4px;">
+                    ${Math.floor(todayOm / 108)} / ${goalMalas} Malas${omExtra > 0 ? ` <span style="color:#6EE7B7;">(+${fmtIN(omExtra)})</span>` : ''}
+                  </div>
+                ` : `
+                  <div class="liquid-sub">
+                    <span>${(todayKr / 108).toFixed(1)} Malas</span>
+                    <span class="pill pill-teal" style="padding:2px 7px;">No Goal</span>
+                  </div>
+                  <div style="font-size:11px; font-weight:700; color:#CCFBF1; margin-top:4px;">Lifetime: ${fmtIN(totals.krishna)}</div>
+                `}
+              </div>
+            </div>
+
+            <div class="streak-card">
+              <div class="row" style="gap:5px;">
+                <span style="font-size:14px;">🔥</span>
+                <span style="font-size:11px; font-weight:900; letter-spacing:0.08em; color:#FDE68A;">STRICT</span>
+              </div>
+              <div>
+                <div class="streak-num">${streaks.strictCurrent}</div>
+                <div style="font-size:11px; font-weight:700; color:#CBD5E1; margin-top:4px;">Strict Days</div>
+              </div>
+              <div style="width:100%; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px; font-size:11px; color:#94A3B8;">
+                Best: <b style="color:#FDE68A;">${streaks.strictBest}d</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIMARY ACTION BUTTONS -->
+          <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:10px;">
+            <button class="btn-gold" onclick="openAddJapaModal()">+ Add Japa</button>
+            <button class="btn-secondary" style="border-color:rgba(245,166,35,0.32); color:#FDE68A;" onclick="openTapCounter()">● Tap Counter</button>
+          </div>
+
+          <!-- STRICT SANKALP CARDS (AT-A-GLANCE) -->
+          <div class="grid-2">
+            ${renderSankalpCard('asharamayan', '📖', 'Asharamayan', 108, ashEval, todayDay.asharamayan)}
+            ${renderSankalpCard('tratak', '🕯️', 'Tratak', 40, trEval, todayDay.tratak)}
+          </div>
+
+          <!-- YESTERDAY QUICK-EDIT ONLY -->
+          <button onclick="openYesterdayModal()" class="card card-tight row-between" style="width:100%; text-align:left;">
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#FFFFFF;">Forgot Yesterday? Log / Edit</div>
+              <div style="font-size:11px; color:#94A3B8; margin-top:2px;">${formatShortDate(yestKey)} • Strictly yesterday only</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:13px; font-weight:900; color:#FDE68A;">${fmtIN(yestOm)} 🕉️</div>
+              <div style="font-size:11px; color:#94A3B8;">Edit ›</div>
+            </div>
+          </button>
+
+          <!-- TODAY'S SESSIONS (ANTI-RESET SAFETY) -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div>
+                <div style="font-size:14px; font-weight:800; color:#FFFFFF;">Today's Sessions</div>
+                <div style="font-size:11px; color:#94A3B8;">Safe against accidental counter resets</div>
+              </div>
+              <span class="pill pill-muted">${todayDay.sessions.length} logged</span>
+            </div>
+            <div class="stack-sm">${sessionsHtml}</div>
+          </div>
+
+          <!-- LIFETIME SUMMARY -->
+          <div class="card card-tight row-between">
+            <div>
+              <div style="font-size:10px; font-weight:800; letter-spacing:0.08em; color:#94A3B8; text-transform:uppercase;">Lifetime Omkar</div>
+              <div style="font-size:20px; font-weight:900; color:#FDE68A;">${fmtIN(totals.om)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px; font-weight:800; letter-spacing:0.08em; color:#94A3B8; text-transform:uppercase;">Lifetime Krishna</div>
+              <div style="font-size:20px; font-weight:900; color:#5EEAD4;">${fmtIN(totals.krishna)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 8. RENDER: INSIGHTS TAB (ALIGNED BAR CHART, 7-DAY MATRIX, MONTHLY CAL, LOOSE STREAK)
+     * ========================================================================= */
+    function renderInsights() {
+      const todayKey = getTodayKey();
+      const goal = state.settings.omGoal || 12960;
+      const streaks = computeStreaks();
+      const totals = getLifetimeTotals();
+
+      let bodyHtml = '';
+
+      if (insightsMode === 'week') {
+        const last7 = [];
+        for (let i = 6; i >= 0; i--) {
+          const dk = addDays(todayKey, -i);
+          const dt = parseDateKey(dk);
+          last7.push({
+            dk,
+            dayShort: DAYS_SHORT[dt.getDay()],
+            dayInit: DAYS_SHORT[dt.getDay()][0],
+            val: getDayCount(dk, insightsMantra),
+            ash: Boolean(state.days[dk]?.asharamayan),
+            tr:  Boolean(state.days[dk]?.tratak),
+          });
+        }
+
+        const weekSum = last7.reduce((a, b) => a + b.val, 0);
+        const weekAvg = Math.round(weekSum / 7);
+        const weekMet = last7.filter((d) => d.val >= goal).length;
+        const weekActive = last7.filter((d) => d.val > 0).length;
+
+        const showGoalLine = insightsMantra !== 'krishna';
+        const maxBar = Math.max(...last7.map((d) => d.val), 100);
+        // Exact shared scale for BOTH bars AND goal line!
+        const maxScale = showGoalLine
+          ? Math.max(goal * 1.18, maxBar * 1.12)
+          : Math.max(maxBar * 1.18, 108);
+
+        const goalBottomPct = showGoalLine ? Math.min(96, (goal / maxScale) * 100) : 0;
+
+        const barsHtml = last7.map((d) => {
+          const hPct = d.val > 0 ? Math.max(4, Math.min(100, (d.val / maxScale) * 100)) : 2;
+          let bg = 'rgba(148,163,184,0.18)';
+          if (d.val > 0) {
+            if (insightsMantra === 'krishna') {
+              bg = 'linear-gradient(180deg, #2DD4BF 0%, #0D9488 100%)';
+            } else if (d.val > goal) {
+              bg = 'linear-gradient(180deg, #FBBF24 0%, #10B981 100%)';
+            } else if (d.val >= goal) {
+              bg = 'linear-gradient(180deg, #34D399 0%, #059669 100%)';
+            } else {
+              bg = 'linear-gradient(180deg, #F59E0B 0%, #B45309 100%)';
+            }
+          }
+          return `
+            <div class="chart-col">
+              <div class="chart-bar-wrap" style="height:${hPct}%; background:${bg};">
+                ${d.val > 0 ? `<span class="chart-bar-val">${fmtCompact(d.val)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const xLabelsHtml = last7.map((d) => `
+          <div style="color:${d.dk === todayKey ? '#FDE68A' : '#94A3B8'};">${d.dayShort}</div>
+        `).join('');
+
+        bodyHtml = `
+          <div class="card">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <div style="font-size:15px; font-weight:900; color:#FFFFFF;">Last 7 Days Japa</div>
+                <div style="font-size:11px; color:#94A3B8;">${insightsMantra === 'krishna' ? 'Spare-time Krishna Naam (No fixed goal)' : `Daily Goal: ${fmtIN(goal)} Om`}</div>
+              </div>
+              ${showGoalLine
+                ? `<span class="pill pill-gold">Goal: ${fmtIN(goal)}</span>`
+                : `<span class="pill pill-teal">${fmtIN(weekSum)} total</span>`}
+            </div>
+
+            <div class="chart-plot-area">
+              ${showGoalLine ? `<div class="chart-goal-line" style="bottom:${goalBottomPct}%;"></div>` : ''}
+              ${barsHtml}
+            </div>
+            <div class="chart-x-labels">${xLabelsHtml}</div>
+          </div>
+
+          <!-- 7-DAY ASHARAMAYAN & TRATAK MATRIX (96px label col -> zero truncation) -->
+          <div class="card stack-sm">
+            <div style="font-size:14px; font-weight:900; color:#FFFFFF;">7-Day Asharamayan &amp; Tratak</div>
+            <div class="matrix-row">
+              <div class="matrix-label">📖 Asharam.</div>
+              ${last7.map((d) => `<div class="matrix-dot ${d.ash ? 'ash-done' : ''}">${d.ash ? '✓' : '·'}</div>`).join('')}
+            </div>
+            <div class="matrix-row">
+              <div class="matrix-label">🕯️ Tratak</div>
+              ${last7.map((d) => `<div class="matrix-dot ${d.tr ? 'tr-done' : ''}">${d.tr ? '✓' : '·'}</div>`).join('')}
+            </div>
+            <div class="matrix-row" style="border-top:1px solid rgba(148,163,184,0.12); padding-top:6px;">
+              <div></div>
+              ${last7.map((d) => `<div style="text-align:center; font-size:11px; font-weight:700; color:${d.dk === todayKey ? '#FDE68A' : '#64748B'};">${d.dayInit}</div>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">7-Day Japa</div>
+              <div style="font-size:22px; font-weight:900; color:#FFFFFF; margin-top:4px;">${fmtIN(weekSum)}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Daily Average</div>
+              <div style="font-size:22px; font-weight:900; color:#6EE7B7; margin-top:4px;">${fmtIN(weekAvg)}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">${insightsMantra === 'krishna' ? 'Active Days (7d)' : 'Best Strict Streak'}</div>
+              <div style="font-size:22px; font-weight:900; color:#FDE68A; margin-top:4px;">${insightsMantra === 'krishna' ? `${weekActive} / 7` : `${streaks.strictBest}d`}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">${insightsMantra === 'krishna' ? 'Lifetime Krishna' : '7-Day Goal Rate'}</div>
+              <div style="font-size:22px; font-weight:900; color:#5EEAD4; margin-top:4px;">${insightsMantra === 'krishna' ? fmtCompact(totals.krishna) : `${Math.round((weekMet / 7) * 100)}%`}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        // MONTH VIEW
+        const firstDay = new Date(insightsCalYear, insightsCalMonth, 1).getDay();
+        const daysInMonth = new Date(insightsCalYear, insightsCalMonth + 1, 0).getDate();
+        const allLoggedKeys = Object.keys(state.days).filter(isValidDateKey).sort();
+        const firstEverKey = allLoggedKeys[0] || todayKey;
+
+        let monthSum = 0, monthAsh = 0, monthTr = 0, elapsedDays = 0;
+        let cellsHtml = '';
+        for (let i = 0; i < firstDay; i++) cellsHtml += `<div></div>`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dk = `${insightsCalYear}-${pad2(insightsCalMonth + 1)}-${pad2(day)}`;
+          const val = getDayCount(dk, insightsMantra);
+          const ash = Boolean(state.days[dk]?.asharamayan);
+          const tr  = Boolean(state.days[dk]?.tratak);
+          const isFuture = dk > todayKey;
+
+          monthSum += val;
+          if (ash) monthAsh++;
+          if (tr) monthTr++;
+          if (!isFuture) elapsedDays++;
+
+          let cls = '';
+          if (isFuture) {
+            cls = 'future';
+          } else if (insightsMantra === 'krishna') {
+            if (val > 0) cls = 'kr-active';
+          } else {
+            if (val > goal) cls = 'extra';
+            else if (val >= goal) cls = 'met';
+            else if (val > 0) cls = 'partial';
+            else if (dk >= firstEverKey && dk < todayKey) cls = 'missed';
+          }
+
+          cellsHtml += `
+            <button onclick="selectCalDay('${dk}')" class="cal-cell ${cls} ${dk === todayKey ? 'today' : ''} ${dk === selectedCalDate ? 'selected' : ''}">
+              <span>${day}</span>
+              <span class="cal-dots">
+                ${ash ? '<span class="cal-dot-ash"></span>' : ''}
+                ${tr  ? '<span class="cal-dot-tr"></span>'  : ''}
+              </span>
+            </button>
+          `;
+        }
+
+        const selKey = selectedCalDate || todayKey;
+        const selOm = getDayCount(selKey, 'om');
+        const selKr = getDayCount(selKey, 'krishna');
+        const selAsh = Boolean(state.days[selKey]?.asharamayan);
+        const selTr  = Boolean(state.days[selKey]?.tratak);
+
+        bodyHtml = `
+          <div class="card stack-sm">
+            <div class="row-between">
+              <button onclick="shiftCalMonth(-1)" class="btn-secondary" style="padding:6px 12px;">‹</button>
+              <div style="font-size:15px; font-weight:900; color:#FFFFFF;">${MONTHS_LONG[insightsCalMonth]} ${insightsCalYear}</div>
+              <button onclick="shiftCalMonth(1)" class="btn-secondary" style="padding:6px 12px;">›</button>
+            </div>
+            <div class="cal-grid" style="font-size:10px; font-weight:800; color:#64748B;">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid">${cellsHtml}</div>
+            <div class="row" style="flex-wrap:wrap; justify-content:center; gap:10px; font-size:10px; color:#94A3B8; border-top:1px solid rgba(148,163,184,0.12); padding-top:8px;">
+              ${insightsMantra === 'krishna'
+                ? '<span><b style="color:#2DD4BF;">●</b> Chanted</span>'
+                : '<span><b style="color:#10B981;">●</b> Goal Met</span><span><b style="color:#F5A623;">◎</b> Extra</span><span><b style="color:#F59E0B;">●</b> Partial</span><span><b style="color:#EF4444;">●</b> Missed</span>'}
+              <span><b style="color:#F5A623;">•</b> Asharam.</span>
+              <span><b style="color:#2DD4BF;">•</b> Tratak</span>
+            </div>
+          </div>
+
+          <!-- SELECTED DATE INLINE SUMMARY -->
+          <div class="card card-tight stack-sm">
+            <div class="row-between">
+              <div style="font-size:13px; font-weight:900; color:#FDE68A;">${formatReadableDate(selKey)}</div>
+              ${selKey === getYesterdayKey() ? `<button onclick="openYesterdayModal()" class="pill pill-gold">Edit Yest.</button>` : ''}
+            </div>
+            <div class="grid-2" style="font-size:12px;">
+              <div style="padding:8px 10px; border-radius:10px; background:rgba(7,11,24,0.5);">🕉️ Om: <b>${fmtIN(selOm)}</b></div>
+              <div style="padding:8px 10px; border-radius:10px; background:rgba(7,11,24,0.5);">🪈 Krishna: <b>${fmtIN(selKr)}</b></div>
+              <div style="padding:8px 10px; border-radius:10px; background:rgba(7,11,24,0.5);">📖 Asharamayan: <b style="color:${selAsh ? '#6EE7B7' : '#94A3B8'};">${selAsh ? 'Done ✓' : 'No'}</b></div>
+              <div style="padding:8px 10px; border-radius:10px; background:rgba(7,11,24,0.5);">🕯️ Tratak: <b style="color:${selTr ? '#5EEAD4' : '#94A3B8'};">${selTr ? 'Done ✓' : 'No'}</b></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Monthly Japa</div>
+              <div style="font-size:21px; font-weight:900; color:#FFFFFF; margin-top:4px;">${fmtIN(monthSum)}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Daily Average</div>
+              <div style="font-size:21px; font-weight:900; color:#6EE7B7; margin-top:4px;">${fmtIN(elapsedDays ? Math.round(monthSum / elapsedDays) : 0)}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Asharamayan</div>
+              <div style="font-size:21px; font-weight:900; color:#FDE68A; margin-top:4px;">${monthAsh} days</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Tratak</div>
+              <div style="font-size:21px; font-weight:900; color:#5EEAD4; margin-top:4px;">${monthTr} days</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="stack">
+          <div class="row-between">
+            <div style="font-size:22px; font-weight:900; color:#FFFFFF;">Insights</div>
+            <div class="seg-control">
+              <button class="seg-btn ${insightsMode === 'week' ? 'active' : ''}" onclick="setInsightsMode('week')">Week</button>
+              <button class="seg-btn ${insightsMode === 'month' ? 'active' : ''}" onclick="setInsightsMode('month')">Month</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <button class="filter-pill ${insightsMantra === 'om' ? 'active' : ''}" style="text-align:center;" onclick="setInsightsMantra('om')">🕉️ Om</button>
+            <button class="filter-pill ${insightsMantra === 'krishna' ? 'active' : ''}" style="text-align:center;" onclick="setInsightsMantra('krishna')">🪈 Krishna</button>
+            <button class="filter-pill ${insightsMantra === 'combined' ? 'active' : ''}" style="text-align:center;" onclick="setInsightsMantra('combined')">Combined</button>
+          </div>
+
+          ${bodyHtml}
+
+          <!-- LOOSE STREAK AT BOTTOM OF INSIGHTS -->
+          <div class="card card-tight row-between" style="border-color:rgba(20,184,166,0.28); background:linear-gradient(135deg, rgba(20,184,166,0.10), rgba(15,23,42,0.85));">
+            <div class="row" style="gap:10px;">
+              <div style="width:40px; height:40px; border-radius:12px; background:rgba(20,184,166,0.16); display:flex; align-items:center; justify-content:center; font-size:18px;">💧</div>
+              <div>
+                <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; color:#5EEAD4; text-transform:uppercase;">Loose Streak (Any Japa)</div>
+                <div style="font-size:11px; color:#94A3B8; margin-top:2px;">Best Loose Streak: <b style="color:#E2E8F0;">${streaks.looseBest}d</b></div>
+              </div>
+            </div>
+            <div style="font-size:26px; font-weight:900; color:#FFFFFF;">${streaks.looseCurrent}<span style="font-size:12px; color:#94A3B8;">d</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 9. RENDER: VEDIC PANCHANG TAB
+     * ========================================================================= */
+    function renderPanchang() {
+      const todayKey = getTodayKey();
+      const tomKey = getTomorrowKey();
+      const cityKey = state.settings.city;
+      const summary = getDayPanchangSummary(todayKey, cityKey);
+      const allEvents = scanUpcoming35Days(todayKey, cityKey);
+
+      const todayEvents = allEvents.filter((e) => e.date === todayKey);
+      const tomEvents   = allEvents.filter((e) => e.date === tomKey);
+
+      const filtered = panchangFilter === 'all'
+        ? allEvents
+        : allEvents.filter((e) => e.category === panchangFilter);
+
+      const badgeClassFor = (cat) => {
+        if (cat === 'suryagrahan') return 'pill-red';
+        if (cat === 'vyatipaat' || cat === 'sankranti') return 'pill-gold';
+        if (cat === 'pushya') return 'pill-emerald';
+        if (cat === 'custom') return 'pill-purple';
+        return 'pill-teal';
+      };
+
+      const renderEventCard = (ev) => `
+        <div class="card card-tight" style="${ev.category === 'suryagrahan' ? 'border-color:rgba(239,68,68,0.42);' : ev.category === 'sankranti' || ev.category === 'vyatipaat' ? 'border-color:rgba(245,166,35,0.40);' : ''}">
+          <div class="row-between" style="align-items:flex-start;">
+            <div style="min-width:0;">
+              <div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="pill ${badgeClassFor(ev.category)}">${escHtml(ev.badge)}</span>
+                <span style="font-size:11px; font-weight:800; color:${ev.date === todayKey ? '#FDE68A' : ev.date === tomKey ? '#5EEAD4' : '#94A3B8'};">
+                  ${ev.date === todayKey ? 'TODAY' : ev.date === tomKey ? 'TOMORROW' : formatReadableDate(ev.date)}
+                </span>
+              </div>
+              <div style="font-size:15px; font-weight:900; color:#FFFFFF;">${escHtml(ev.title)}</div>
+              <div style="font-size:12px; font-weight:700; color:#FDE68A; margin-top:3px;">⏰ ${escHtml(ev.timing)}</div>
+              <div style="font-size:11px; color:#94A3B8; margin-top:4px;">${escHtml(ev.desc)}</div>
+            </div>
+            ${ev.customId ? `<button onclick="deleteCustomTithi('${ev.customId}')" style="color:#FCA5A5; font-size:14px; padding:4px 8px;">✕</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="stack">
+          <div class="row-between">
+            <div>
+              <div style="font-size:21px; font-weight:900; color:#FFFFFF;">Vedic Panchang</div>
+              <div style="font-size:11px; color:#94A3B8;">Amanta Maas • Sidereal Lahiri • Local IST</div>
+            </div>
+            <button onclick="openCustomTithiModal()" class="btn-secondary" style="padding:8px 12px; font-size:12px; border-color:rgba(245,166,35,0.4); color:#FDE68A;">+ Custom</button>
+          </div>
+
+          <!-- CITY SELECTOR -->
+          <div class="grid-3">
+            ${CITY_ORDER.map((ck) => `
+              <button onclick="setCity('${ck}')" class="filter-pill ${cityKey === ck ? 'active' : ''}" style="text-align:center;">
+                📍 ${CITIES[ck].name}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- TODAY'S PANCHANG SUMMARY -->
+          <div class="card stack-sm" style="border-color:rgba(245,166,35,0.28);">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <div style="font-size:10px; font-weight:800; letter-spacing:0.08em; color:#FDE68A;">TODAY • ${summary.cityName.toUpperCase()}</div>
+                <div style="font-size:18px; font-weight:900; color:#FFFFFF; margin-top:2px;">${summary.maas} ${summary.paksha}</div>
+              </div>
+              <div style="text-align:right; font-size:11px; color:#CBD5E1; flex-shrink:0;">
+                <div>🌅 ${summary.sunriseStr}</div>
+                <div>🌇 ${summary.sunsetStr}</div>
+              </div>
+            </div>
+            <div class="row-between" style="padding:9px 11px; border-radius:12px; background:rgba(7,11,24,0.55);">
+              <div>
+                <div style="font-size:10px; color:#64748B; font-weight:800;">TITHI</div>
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">${summary.tithiName}</div>
+              </div>
+              <div style="font-size:11px; font-weight:700; color:#FDE68A;">Ends ${summary.tithiEndStr}</div>
+            </div>
+            <div class="row-between" style="padding:9px 11px; border-radius:12px; background:rgba(7,11,24,0.55);">
+              <div>
+                <div style="font-size:10px; color:#64748B; font-weight:800;">NAKSHATRA</div>
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">${summary.nakName}</div>
+              </div>
+              <div style="font-size:11px; font-weight:700; color:#5EEAD4;">Ends ${summary.nakEndStr}</div>
+            </div>
+            <div class="row-between" style="padding:9px 11px; border-radius:12px; background:rgba(7,11,24,0.55);">
+              <div>
+                <div style="font-size:10px; color:#64748B; font-weight:800;">NITYA YOGA</div>
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">${summary.yogaName}</div>
+              </div>
+              <div style="font-size:11px; font-weight:700; color:#6EE7B7;">Ends ${summary.yogaEndStr}</div>
+            </div>
+          </div>
+
+          <!-- TODAY & TOMORROW STRICTLY SEPARATED BOXES -->
+          ${todayEvents.length > 0 ? `
+            <div class="card card-tight stack-sm" style="border-color:rgba(245,166,35,0.45); background:rgba(245,166,35,0.08);">
+              <div class="row-between">
+                <span style="font-size:13px; font-weight:900; color:#FFFFFF;">Today (${formatShortDate(todayKey)})</span>
+                <span class="pill pill-gold">ACTIVE TODAY</span>
+              </div>
+              ${todayEvents.map((e) => `
+                <div style="padding:9px 10px; border-radius:12px; background:rgba(7,11,24,0.62);">
+                  <div style="font-size:13px; font-weight:900; color:#FDE68A;">${escHtml(e.title)}</div>
+                  <div style="font-size:11px; color:#E2E8F0; margin-top:2px;">⏰ ${escHtml(e.timing)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${tomEvents.length > 0 ? `
+            <div class="card card-tight stack-sm" style="border-color:rgba(20,184,166,0.45); background:rgba(20,184,166,0.08);">
+              <div class="row-between">
+                <span style="font-size:13px; font-weight:900; color:#FFFFFF;">Tomorrow (${formatShortDate(tomKey)})</span>
+                <span class="pill pill-teal">1-DAY ALERT</span>
+              </div>
+              ${tomEvents.map((e) => `
+                <div style="padding:9px 10px; border-radius:12px; background:rgba(7,11,24,0.62);">
+                  <div style="font-size:13px; font-weight:900; color:#5EEAD4;">${escHtml(e.title)}</div>
+                  <div style="font-size:11px; color:#E2E8F0; margin-top:2px;">⏰ ${escHtml(e.timing)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- FILTER PILLS FOR NEXT 35 DAYS -->
+          <div style="font-size:13px; font-weight:900; color:#FFFFFF; margin-top:2px;">Next 35 Days Auspicious Yogs</div>
+          <div class="filter-scroll">
+            ${[
+              ['all', 'All'],
+              ['suryagrahan', 'Suryagrahan'],
+              ['vyatipaat', 'Vyatipaat'],
+              ['sankranti', 'Sankranti'],
+              ['pushya', 'Pushya/Siddhi'],
+              ['tithi', 'Tithis'],
+              ['custom', 'Custom'],
+            ].map(([id, lbl]) => `
+              <button class="filter-pill ${panchangFilter === id ? 'active' : ''}" onclick="setPanchangFilter('${id}')">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="stack-sm">
+            ${filtered.length > 0
+              ? filtered.map(renderEventCard).join('')
+              : `<div class="card" style="text-align:center; font-size:12px; color:#94A3B8;">No yogs in this category over the next 35 days.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 10. RENDER: AWARDS TAB
+     * ========================================================================= */
+    function renderAwards() {
+      const awards = computeAwards();
+      const unlockedCount = awards.filter((a) => a.unlocked).length;
+      const shown = awardsFilter === 'all' ? awards : awards.filter((a) => a.cat === awardsFilter);
+
+      const rarityStyle = (r) => {
+        if (r === 'LEGENDARY') return 'pill-gold';
+        if (r === 'EPIC') return 'pill-purple';
+        if (r === 'RARE') return 'pill-teal';
+        return 'pill-muted';
+      };
+
+      return `
+        <div class="stack">
+          <div class="row-between">
+            <div style="font-size:22px; font-weight:900; color:#FFFFFF;">Awards</div>
+            <span class="pill pill-gold" style="padding:5px 11px; font-size:11px;">${unlockedCount} / ${awards.length} Unlocked</span>
+          </div>
+
+          <div class="filter-scroll">
+            ${[
+              ['all', 'All'],
+              ['omkar', '🕉️ Omkar'],
+              ['sankalp', 'Sankalp'],
+              ['milestones', 'Milestones'],
+            ].map(([id, lbl]) => `
+              <button class="filter-pill ${awardsFilter === id ? 'active' : ''}" onclick="setAwardsFilter('${id}')">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            ${shown.map((a) => `
+              <div class="card card-tight" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; ${a.unlocked ? 'border-color:rgba(245,166,35,0.48); background:linear-gradient(180deg, rgba(245,166,35,0.12), rgba(15,23,42,0.88));' : 'opacity:0.86;'}">
+                <div>
+                  <div class="row-between" style="margin-bottom:8px;">
+                    <span style="font-size:24px; ${a.unlocked ? '' : 'filter:grayscale(0.75) opacity(0.65);'}">${a.icon}</span>
+                    <span class="pill ${rarityStyle(a.rarity)}" style="font-size:9px; padding:2px 6px;">${a.rarity}</span>
+                  </div>
+                  <div style="font-size:13px; font-weight:900; color:${a.unlocked ? '#FDE68A' : '#FFFFFF'};">${a.title}</div>
+                  <div style="font-size:11px; color:#94A3B8; margin-top:2px;">${a.desc}</div>
+                </div>
+                <div>
+                  <div class="row-between" style="font-size:10px; font-weight:800; color:${a.unlocked ? '#6EE7B7' : '#94A3B8'}; margin-bottom:4px;">
+                    <span>${fmtCompact(Math.min(a.val, a.target))} / ${fmtCompact(a.target)}</span>
+                    <span>${a.unlocked ? '✓' : a.pct + '%'}</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-bar" style="width:${a.pct}%; ${a.unlocked ? 'background:#10B981;' : ''}"></div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 11. RENDER: MORE / SETTINGS & ROCK-SOLID JSON BACKUP TAB
+     * ========================================================================= */
+    function renderMore() {
+      const s = state.settings;
+      const goalMalas = (s.omGoal / 108).toFixed(s.omGoal % 108 === 0 ? 0 : 1);
+
+      return `
+        <div class="stack">
+          <div style="font-size:22px; font-weight:900; color:#FFFFFF;">Settings &amp; Backup</div>
+
+          <!-- DAILY OM GOAL (ZERO OVERFLOW FLEX ROW) -->
+          <div class="card stack-sm">
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#FDE68A;">Daily Omkar Goal</div>
+            <div style="font-size:12px; color:#94A3B8;">Default 12,960 = 120 Malas (Strict streak requires 100%)</div>
+            <div class="input-row">
+              <input id="omGoalInput" type="number" min="108" step="108" value="${s.omGoal}" class="input-field" />
+              <button onclick="saveOmGoal()" class="btn-gold" style="flex-shrink:0; padding:11px 16px;">Save</button>
+            </div>
+            <div style="font-size:11px; color:#64748B;">Currently <b>${goalMalas} Malas/day</b> • Krishna Naam stays flexible (no fixed goal).</div>
+          </div>
+
+          <!-- PANCHANG CITY & ALERTS -->
+          <div class="card stack-sm">
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#FDE68A;">Panchang Location &amp; Alerts</div>
+            <div class="grid-3">
+              ${CITY_ORDER.map((ck) => `
+                <button onclick="setCity('${ck}')" class="filter-pill ${s.city === ck ? 'active' : ''}" style="text-align:center;">
+                  ${CITIES[ck].name}
+                </button>
+              `).join('')}
+            </div>
+            <div class="row-between" style="padding-top:6px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">1-Day Advance Yog Alerts</div>
+                <div style="font-size:11px; color:#94A3B8;">Browser alert for tomorrow's auspicious yogs</div>
+              </div>
+              <button onclick="toggleNotifications()" class="toggle-btn ${s.notificationsEnabled ? 'on' : ''}" aria-label="Toggle Alerts">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAP COUNTER PREFERENCES -->
+          <div class="card stack-sm">
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#FDE68A;">Tap Counter Preferences</div>
+            <div style="font-size:12px; color:#94A3B8;">Count per tap (e.g., 1, 5, or custom speed)</div>
+            <div class="input-row">
+              <input id="tapStepSettingInput" type="number" min="1" max="1080" value="${s.tapStep}" class="input-field" />
+              <button onclick="saveTapStepSetting()" class="btn-secondary" style="flex-shrink:0; border-color:rgba(245,166,35,0.4); color:#FDE68A;">Save</button>
+            </div>
+            <div class="row-between" style="padding-top:6px;">
+              <div>
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">Haptic Vibration</div>
+                <div style="font-size:11px; color:#94A3B8;">Pulse on tap &amp; double pulse every 108 Mala</div>
+              </div>
+              <button onclick="toggleSetting('vibrationEnabled')" class="toggle-btn ${s.vibrationEnabled ? 'on' : ''}">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+            <div class="row-between" style="padding-top:4px;">
+              <div>
+                <div style="font-size:13px; font-weight:800; color:#FFFFFF;">Mala Bell Chime (432 Hz)</div>
+                <div style="font-size:11px; color:#94A3B8;">Soft chime when 108 beads complete</div>
+              </div>
+              <button onclick="toggleSetting('soundEnabled')" class="toggle-btn ${s.soundEnabled ? 'on' : ''}">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- DATA BACKUP & RESTORE (DOWNLOAD, COPY, UPLOAD, PASTE) -->
+          <div class="card stack-sm">
+            <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#FDE68A;">Data Backup &amp; Restore</div>
+            <div style="font-size:11px; color:#94A3B8;">Export JSON regularly so your sadhana record stays safe across devices.</div>
+            <div class="grid-2">
+              <button onclick="exportBackupJSON()" class="btn-secondary" style="padding:11px 8px; font-size:12px; border-color:rgba(16,185,129,0.42); color:#6EE7B7;">⬇ Download JSON</button>
+              <button onclick="copyBackupJSON()" class="btn-secondary" style="padding:11px 8px; font-size:12px; border-color:rgba(245,166,35,0.42); color:#FDE68A;">📋 Copy JSON</button>
+            </div>
+            <div class="grid-2">
+              <button onclick="document.getElementById('jsonImportInput').click()" class="btn-secondary" style="padding:11px 8px; font-size:12px; border-color:rgba(20,184,166,0.42); color:#5EEAD4;">⬆ Upload JSON</button>
+              <button onclick="openPasteJSONModal()" class="btn-secondary" style="padding:11px 8px; font-size:12px; border-color:rgba(148,163,184,0.35); color:#E2E8F0;">📥 Paste JSON</button>
+            </div>
+            <button onclick="requestResetStep1()" class="btn-secondary" style="width:100%; margin-top:4px; border-color:rgba(239,68,68,0.4); color:#FCA5A5;">Reset All Data</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 12. MODALS: ADD JAPA, YESTERDAY EDIT, CUSTOM TITHI, PASTE JSON, CONFIRM
+     * ========================================================================= */
+    function openModal(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalSheet').innerHTML = '';
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function openConfirm(title, body, okLabel, onConfirm) {
+      window._pendingConfirm = onConfirm;
+      openModal(`
+        <div style="font-size:16px; font-weight:900; color:#FFFFFF; margin-bottom:6px;">${escHtml(title)}</div>
+        <div style="font-size:13px; color:#CBD5E1; margin-bottom:16px;">${escHtml(body)}</div>
+        <div class="grid-2">
+          <button onclick="closeModal()" class="btn-secondary">Cancel</button>
+          <button onclick="runPendingConfirm()" class="btn-gold">${escHtml(okLabel)}</button>
+        </div>
+      `);
+    }
+
+    function runPendingConfirm() {
+      const fn = window._pendingConfirm;
+      window._pendingConfirm = null;
+      if (typeof fn === 'function') fn();
+    }
+
+    function openAddJapaModal() {
+      const isOm = state.activeMantra === 'om';
+      const todayTotal = getDayCount(getTodayKey(), state.activeMantra);
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#FFFFFF;">Add ${isOm ? 'Omkar' : 'Krishna Naam'} Session</div>
+            <div style="font-size:11px; color:#94A3B8;">Today so far: ${fmtIN(todayTotal)}</div>
+          </div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+
+        <div style="font-size:11px; font-weight:800; color:#94A3B8; margin-bottom:6px;">QUICK CHIPS (MALA MULTIPLES)</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          ${[108, 540, 1080, 2160, 5400, 12960].map((v) => `
+            <button onclick="setAddJapaVal(${v})" class="btn-secondary" style="padding:7px 11px; font-size:12px; border-color:rgba(245,166,35,0.3); color:#FDE68A;">+${fmtIN(v)}</button>
+          `).join('')}
+        </div>
+
+        <div class="stack-sm">
+          <input id="addJapaCount" type="number" min="1" placeholder="Enter japa count (e.g. 2160)" class="input-field" />
+          <input id="addJapaNote" type="text" placeholder="Optional note (e.g. Morning counter)" class="input-field" style="font-weight:500;" />
+          <button onclick="submitAddJapa()" class="btn-gold" style="width:100%; margin-top:4px;">Save Session</button>
+        </div>
+      `);
+      setTimeout(() => { document.getElementById('addJapaCount')?.focus(); }, 60);
+    }
+
+    function setAddJapaVal(v) {
+      const el = document.getElementById('addJapaCount');
+      if (el) el.value = v;
+    }
+
+    function submitAddJapa() {
+      const c = Math.floor(Number(document.getElementById('addJapaCount')?.value) || 0);
+      const note = document.getElementById('addJapaNote')?.value || '';
+      if (c <= 0) { showToast('Enter a valid count greater than 0.'); return; }
+      addJapaSession(getTodayKey(), state.activeMantra, c, note);
+      closeModal();
+      renderCurrentTab();
+      showToast(`+${fmtIN(c)} logged safely!`);
+    }
+
+    function openYesterdayModal() {
+      const yKey = getYesterdayKey();
+      const yOm = getDayCount(yKey, 'om');
+      const yKr = getDayCount(yKey, 'krishna');
+      const yDay = state.days[yKey] || { asharamayan: false, tratak: false };
+
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#FFFFFF;">Edit Yesterday (${formatShortDate(yKey)})</div>
+            <div style="font-size:11px; color:#94A3B8;">Strictly yesterday only • No catch-up mode</div>
+          </div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+
+        <div class="stack-sm">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:#FDE68A; margin-bottom:4px;">🕉️ Yesterday Total Om Japa</div>
+            <input id="yestOmInput" type="number" min="0" value="${yOm}" class="input-field" />
+          </div>
+          <div>
+            <div style="font-size:11px; font-weight:800; color:#5EEAD4; margin-bottom:4px;">🪈 Yesterday Total Krishna Naam</div>
+            <input id="yestKrInput" type="number" min="0" value="${yKr}" class="input-field" />
+          </div>
+          <label class="row-between" style="padding:10px 12px; border-radius:12px; background:rgba(7,11,24,0.55); cursor:pointer;">
+            <span style="font-size:13px; font-weight:800;">📖 Asharamayan Done Yesterday</span>
+            <input id="yestAshCheck" type="checkbox" ${yDay.asharamayan ? 'checked' : ''} style="width:18px; height:18px; accent-color:#F5A623;" />
+          </label>
+          <label class="row-between" style="padding:10px 12px; border-radius:12px; background:rgba(7,11,24,0.55); cursor:pointer;">
+            <span style="font-size:13px; font-weight:800;">🕯️ Tratak Done Yesterday</span>
+            <input id="yestTrCheck" type="checkbox" ${yDay.tratak ? 'checked' : ''} style="width:18px; height:18px; accent-color:#14B8A6;" />
+          </label>
+          <button onclick="submitYesterdayEdit()" class="btn-gold" style="width:100%; margin-top:6px;">Save Yesterday</button>
+        </div>
+      `);
+    }
+
+    function submitYesterdayEdit() {
+      const yKey = getYesterdayKey();
+      const omVal = Math.max(0, Math.floor(Number(document.getElementById('yestOmInput')?.value) || 0));
+      const krVal = Math.max(0, Math.floor(Number(document.getElementById('yestKrInput')?.value) || 0));
+      const ashVal = Boolean(document.getElementById('yestAshCheck')?.checked);
+      const trVal  = Boolean(document.getElementById('yestTrCheck')?.checked);
+
+      const day = ensureDay(yKey);
+      day.sessions = [];
+      if (omVal > 0) day.sessions.push({ id: `s_yest_om_${Date.now()}`, mantra: 'om', count: omVal, ts: Date.now(), note: 'Yesterday log' });
+      if (krVal > 0) day.sessions.push({ id: `s_yest_kr_${Date.now()}`, mantra: 'krishna', count: krVal, ts: Date.now(), note: 'Yesterday log' });
+      day.asharamayan = ashVal;
+      day.tratak = trVal;
+
+      evaluateSankalp('asharamayan');
+      evaluateSankalp('tratak');
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast('Yesterday updated!');
+    }
+
+    function openCustomTithiModal() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <div style="font-size:16px; font-weight:900; color:#FFFFFF;">Add Custom Yog / Tithi</div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+        <div class="stack-sm">
+          <input id="ctDate" type="date" value="${getTodayKey()}" class="input-field" />
+          <input id="ctTitle" type="text" placeholder="Yog name (e.g. Guru Purnima)" class="input-field" />
+          <input id="ctTiming" type="text" placeholder="Timing (e.g. 06:30 AM – 04:15 PM)" class="input-field" />
+          <input id="ctNote" type="text" placeholder="Significance / Note (optional)" class="input-field" style="font-weight:500;" />
+          <button onclick="submitCustomTithi()" class="btn-gold" style="width:100%; margin-top:4px;">Add to Panchang</button>
+        </div>
+      `);
+    }
+
+    function submitCustomTithi() {
+      const date = document.getElementById('ctDate')?.value;
+      const title = (document.getElementById('ctTitle')?.value || '').trim();
+      const timing = (document.getElementById('ctTiming')?.value || '').trim() || 'All Day';
+      const note = (document.getElementById('ctNote')?.value || '').trim();
+      if (!isValidDateKey(date) || !title) { showToast('Date and Yog name are required.'); return; }
+      state.customTithis.push({ id: 'ct_' + Date.now(), date, title, timing, note });
+      saveState();
+      upcoming35Cache.clear();
+      closeModal();
+      renderCurrentTab();
+      showToast('Custom yog added!');
+    }
+
+    function deleteCustomTithi(id) {
+      state.customTithis = state.customTithis.filter((c) => c.id !== id);
+      saveState();
+      upcoming35Cache.clear();
+      renderCurrentTab();
+      showToast('Custom yog removed');
+    }
+
+    function openAlertsInfo() {
+      const todayKey = getTodayKey();
+      const tomKey = getTomorrowKey();
+      const events = scanUpcoming35Days(todayKey, state.settings.city);
+      const upcoming = events.filter((e) => (e.date === todayKey || e.date === tomKey) && e.priority <= 2);
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:16px; font-weight:900; color:#FFFFFF;">Panchang Alerts (${CITIES[state.settings.city].name})</div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+        ${upcoming.length > 0 ? `
+          <div class="stack-sm" style="margin-bottom:12px;">
+            ${upcoming.map((e) => `
+              <div style="padding:10px; border-radius:12px; background:rgba(7,11,24,0.65); border:1px solid rgba(245,166,35,0.3);">
+                <div style="font-size:10px; font-weight:800; color:${e.date === todayKey ? '#FDE68A' : '#5EEAD4'};">${e.date === todayKey ? 'TODAY' : 'TOMORROW (1-DAY ADVANCE)'}</div>
+                <div style="font-size:14px; font-weight:900; color:#FFFFFF; margin-top:2px;">${escHtml(e.title)}</div>
+                <div style="font-size:11px; color:#CBD5E1; margin-top:2px;">⏰ ${escHtml(e.timing)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div style="font-size:13px; color:#94A3B8; margin-bottom:14px;">No major Suryagrahan-Tulya, Sankranti, or Vyatipaat yog today or tomorrow.</div>`}
+        <button onclick="closeModal(); switchTab('panchang');" class="btn-gold" style="width:100%;">Open Full 35-Day Panchang</button>
+      `);
+    }
+
+    /* =========================================================================
+     * 13. FULL-SCREEN TAP COUNTER (RIPPLE WAVES + CUSTOM SPEED + VIBRATION + BELL)
+     * ========================================================================= */
+    function playMalaBell() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(432, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.9);
+      } catch (_) {}
+    }
+
+    function openTapCounter() {
+      const m = state.activeMantra;
+      tapSession = {
+        open: true,
+        mantra: m,
+        baseCount: getDayCount(getTodayKey(), m),
+        added: 0,
+        history: [],
+      };
+      renderTapOverlay();
+      document.getElementById('tapOverlay').classList.remove('hidden');
+    }
+
+    function renderTapOverlay() {
+      const isOm = tapSession.mantra === 'om';
+      const total = tapSession.baseCount + tapSession.added;
+      const bead = total % 108;
+      const malas = Math.floor(total / 108);
+      const step = state.settings.tapStep || 1;
+      const goal = state.settings.omGoal || 12960;
+
+      document.getElementById('tapOverlay').innerHTML = `
+        <div class="row-between" style="padding:14px 16px; border-bottom:1px solid rgba(148,163,184,0.14);">
+          <div>
+            <div style="font-size:14px; font-weight:900; color:${isOm ? '#FDE68A' : '#5EEAD4'};">${isOm ? '🕉️ Omkar' : '🪈 Krishna Naam'} Counter</div>
+            <div style="font-size:11px; color:#94A3B8;">${isOm ? `Goal: ${fmtIN(goal)} (120M)` : 'Spare-Time Chanting'}</div>
+          </div>
+          <button onclick="closeTapCounter(false)" class="btn-secondary" style="padding:7px 12px; font-size:12px;">Cancel</button>
+        </div>
+
+        <!-- CUSTOM SPEED BAR -->
+        <div style="padding:10px 14px; background:rgba(10,16,34,0.72); border-bottom:1px solid rgba(148,163,184,0.10);">
+          <div class="row-between" style="gap:6px;">
+            <span style="font-size:11px; font-weight:800; color:#94A3B8; white-space:nowrap;">Speed:</span>
+            <div class="row" style="gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              ${[1, 2, 5, 10].map((sp) => `
+                <button onclick="setTapSpeed(${sp})" class="filter-pill ${step === sp ? 'active' : ''}" style="padding:5px 10px; font-size:11px;">+${sp}</button>
+              `).join('')}
+              <button onclick="promptCustomSpeed()" class="filter-pill ${![1,2,5,10].includes(step) ? 'active' : ''}" style="padding:5px 10px; font-size:11px;">
+                ${![1,2,5,10].includes(step) ? `+${step} ✎` : 'Custom'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL-AREA RIPPLE TAP CANVAS -->
+        <div id="tapCanvas" class="tap-canvas" onclick="handleTapCanvasClick(event)">
+          <div style="pointer-events:none; text-align:center; z-index:2; padding:0 20px;">
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.14em; color:#94A3B8; text-transform:uppercase;">TODAY'S LIVE COUNT</div>
+            <div id="tapLiveCount" style="font-size:62px; font-weight:900; color:#FFFFFF; line-height:1.05; margin:6px 0;">${fmtIN(total)}</div>
+            <div class="row" style="justify-content:center; gap:8px; margin-bottom:14px;">
+              <span id="tapBeadPill" class="pill ${isOm ? 'pill-gold' : 'pill-teal'}">Bead ${bead} / 108</span>
+              <span id="tapMalaPill" class="pill pill-emerald">${malas} Malas</span>
+            </div>
+            <div style="width:220px; margin:0 auto 14px;" class="progress-track">
+              <div id="tapBeadBar" class="progress-bar" style="width:${Math.round((bead / 108) * 100)}%;"></div>
+            </div>
+            <div id="tapSessionAdded" style="font-size:13px; font-weight:800; color:#CBD5E1;">This session: +${fmtIN(tapSession.added)}</div>
+            <div style="font-size:11px; color:#64748B; margin-top:18px;">Tap anywhere on screen (+${step} per tap)</div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CONTROLS -->
+        <div class="row-between" style="padding:14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top:1px solid rgba(148,163,184,0.14); gap:10px;">
+          <button onclick="undoLastTap()" class="btn-secondary" style="flex:0.8;">↩ Undo</button>
+          <button onclick="closeTapCounter(true)" class="btn-gold" style="flex:1.6;">Save &amp; Finish</button>
+        </div>
+      `;
+    }
+
+    function handleTapCanvasClick(e) {
+      const canvas = document.getElementById('tapCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX ?? rect.left + rect.width / 2) - rect.left;
+      const y = (e.clientY ?? rect.top + rect.height / 2) - rect.top;
+
+      const step = state.settings.tapStep || 1;
+      const prevTotal = tapSession.baseCount + tapSession.added;
+      tapSession.added += step;
+      tapSession.history.push(step);
+      const newTotal = tapSession.baseCount + tapSession.added;
+
+      const completedMala = Math.floor(newTotal / 108) > Math.floor(prevTotal / 108);
+
+      // Update numbers without wiping active ripples
+      const liveEl = document.getElementById('tapLiveCount');
+      const beadEl = document.getElementById('tapBeadPill');
+      const malaEl = document.getElementById('tapMalaPill');
+      const barEl  = document.getElementById('tapBeadBar');
+      const sesEl  = document.getElementById('tapSessionAdded');
+      const bead = newTotal % 108;
+      if (liveEl) liveEl.textContent = fmtIN(newTotal);
+      if (beadEl) beadEl.textContent = `Bead ${bead} / 108`;
+      if (malaEl) malaEl.textContent = `${Math.floor(newTotal / 108)} Malas`;
+      if (barEl)  barEl.style.width = `${Math.round((bead / 108) * 100)}%`;
+      if (sesEl)  sesEl.textContent = `This session: +${fmtIN(tapSession.added)}`;
+
+      // Spawn concentric circular fading ripples + floating +N at exact tap point
+      const isOm = tapSession.mantra === 'om';
+      const strokeColor = completedMala
+        ? 'rgba(16, 185, 129, 0.9)'
+        : (isOm ? 'rgba(245, 166, 35, 0.85)' : 'rgba(45, 212, 191, 0.85)');
+      const glowBg = completedMala
+        ? 'radial-gradient(circle, rgba(16,185,129,0.28) 0%, transparent 70%)'
+        : (isOm ? 'radial-gradient(circle, rgba(245,166,35,0.24) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(45,212,191,0.24) 0%, transparent 70%)');
+
+      const r1 = document.createElement('span');
+      r1.className = 'tap-ripple';
+      r1.style.left = `${x}px`;
+      r1.style.top = `${y}px`;
+      r1.style.border = `2px solid ${strokeColor}`;
+      r1.style.background = glowBg;
+
+      const r2 = document.createElement('span');
+      r2.className = 'tap-ripple tap-ripple-ring2';
+      r2.style.left = `${x}px`;
+      r2.style.top = `${y}px`;
+      r2.style.border = `1.5px solid ${strokeColor}`;
+
+      const fl = document.createElement('span');
+      fl.className = 'tap-float';
+      fl.style.left = `${x}px`;
+      fl.style.top = `${y - 10}px`;
+      fl.style.color = completedMala ? '#6EE7B7' : (isOm ? '#FDE68A' : '#5EEAD4');
+      fl.textContent = completedMala ? `+${step} • MALA!` : `+${step}`;
+
+      canvas.appendChild(r1);
+      canvas.appendChild(r2);
+      canvas.appendChild(fl);
+      setTimeout(() => { r1.remove(); r2.remove(); fl.remove(); }, 980);
+
+      // Haptics & Bell
+      if (state.settings.vibrationEnabled && navigator.vibrate) {
+        try { navigator.vibrate(completedMala ? [45, 50, 75] : 14); } catch (_) {}
+      }
+      if (completedMala) playMalaBell();
+    }
+
+    function setTapSpeed(n) {
+      state.settings.tapStep = Math.max(1, Math.min(1080, Math.floor(Number(n) || 1)));
+      saveState();
+      renderTapOverlay();
+    }
+
+    function promptCustomSpeed() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <div style="font-size:15px; font-weight:900; color:#FFFFFF;">Custom Tap Speed</div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+        <div style="font-size:12px; color:#94A3B8; margin-bottom:10px;">How many japas should each screen tap count?</div>
+        <div class="input-row">
+          <input id="customTapSpeedInput" type="number" min="1" max="1080" value="${state.settings.tapStep}" class="input-field" />
+          <button onclick="applyCustomTapSpeed()" class="btn-gold" style="flex-shrink:0;">Apply</button>
+        </div>
+      `);
+    }
+
+    function applyCustomTapSpeed() {
+      const val = Math.max(1, Math.min(1080, Math.floor(Number(document.getElementById('customTapSpeedInput')?.value) || 1)));
+      closeModal();
+      setTapSpeed(val);
+      showToast(`Tap speed set to +${val} per tap`);
+    }
+
+    function undoLastTap() {
+      if (tapSession.history.length === 0) return;
+      const last = tapSession.history.pop();
+      tapSession.added = Math.max(0, tapSession.added - last);
+      renderTapOverlay();
+    }
+
+    function closeTapCounter(save) {
+      if (save && tapSession.added > 0) {
+        addJapaSession(getTodayKey(), tapSession.mantra, tapSession.added, 'Tap Counter');
+        showToast(`Saved +${fmtIN(tapSession.added)} from Tap Counter!`);
+      }
+      tapSession.open = false;
+      document.getElementById('tapOverlay').classList.add('hidden');
+      renderCurrentTab();
+    }
+
+    /* =========================================================================
+     * 14. SETTINGS & ROCK-SOLID JSON BACKUP (DOWNLOAD / COPY / UPLOAD / PASTE)
+     * ========================================================================= */
+    function saveOmGoal() {
+      const val = Math.floor(Number(document.getElementById('omGoalInput')?.value) || 0);
+      if (val < 108) { showToast('Minimum goal is 108 (1 Mala).'); return; }
+      state.settings.omGoal = val;
+      saveState();
+      renderCurrentTab();
+      showToast(`Om goal updated to ${fmtIN(val)}!`);
+    }
+
+    function saveTapStepSetting() {
+      const val = Math.max(1, Math.min(1080, Math.floor(Number(document.getElementById('tapStepSettingInput')?.value) || 1)));
+      state.settings.tapStep = val;
+      saveState();
+      renderCurrentTab();
+      showToast(`Tap speed saved (+${val}/tap)`);
+    }
+
+    function toggleSetting(key) {
+      state.settings[key] = !state.settings[key];
+      saveState();
+      renderCurrentTab();
+    }
+
+    function toggleNotifications() {
+      if (!state.settings.notificationsEnabled) {
+        if ('Notification' in window) {
+          Notification.requestPermission().then((perm) => {
+            state.settings.notificationsEnabled = perm === 'granted';
+            saveState();
+            renderCurrentTab();
+            if (perm === 'granted') {
+              checkAndSendTomorrowAlert();
+              showToast('1-Day Advance Yog Alerts enabled!');
+            } else {
+              showToast('Browser notification permission denied.');
+            }
+          }).catch(() => {
+            showToast('Notifications not supported in this view.');
+          });
+        } else {
+          showToast('Notifications not supported on this browser.');
+        }
+      } else {
+        state.settings.notificationsEnabled = false;
+        saveState();
+        renderCurrentTab();
+        showToast('Yog alerts turned off');
+      }
+    }
+
+    function buildBackupPayloadString() {
+      return JSON.stringify({
+        app: 'SadhanaTracker',
+        schemaVersion: 3,
+        exportedAt: new Date().toISOString(),
+        data: {
+          settings: state.settings,
+          activeMantra: state.activeMantra,
+          asharamayanSankalp: state.asharamayanSankalp,
+          tratakSankalp: state.tratakSankalp,
+          days: state.days,
+          customTithis: state.customTithis,
+          notifiedDates: state.notifiedDates,
+        },
+      }, null, 2);
+    }
+
+    function exportBackupJSON() {
+      try {
+        const jsonStr = buildBackupPayloadString();
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sadhana-backup-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup JSON downloaded!');
+      } catch (_) {
+        showToast('Download blocked. Use Copy JSON instead.');
+      }
+    }
+
+    function copyBackupJSON() {
+      try {
+        const jsonStr = buildBackupPayloadString();
+        const ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, jsonStr.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        showToast(ok ? 'Backup JSON copied to clipboard!' : 'Copy failed. Try Download JSON.');
+      } catch (_) {
+        showToast('Copy failed. Try Download JSON.');
+      }
+    }
+
+    function confirmAndRestoreBackup(rawText) {
+      const res = parseAndMigrateBackup(rawText);
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      const { dayCount, totalOm } = res.summary;
+      openConfirm(
+        'Restore Backup?',
+        `Found ${dayCount} logged days and ${fmtIN(totalOm)} total Om Japa. This will replace your current local data. Continue?`,
+        'Restore',
+        () => {
+          state = res.state;
+          evaluateSankalp('asharamayan');
+          evaluateSankalp('tratak');
+          saveState();
+          panchangCache.clear();
+          upcoming35Cache.clear();
+          closeModal();
+          renderCurrentTab();
+          showToast(`Backup restored: ${dayCount} days loaded!`);
+        }
+      );
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => confirmAndRestoreBackup(ev.target.result);
+      reader.onerror = () => showToast('Could not read the selected file.');
+      reader.readAsText(file);
+    }
+
+    function openPasteJSONModal() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#FFFFFF;">Paste JSON Backup</div>
+            <div style="font-size:11px; color:#94A3B8;">Paste your copied Sadhana JSON backup below</div>
+          </div>
+          <button onclick="closeModal()" style="color:#94A3B8; font-size:18px; padding:4px 8px;">✕</button>
+        </div>
+        <textarea id="pasteJsonInput" rows="7" placeholder='{"app":"SadhanaTracker","schemaVersion":3,"data":{...}}' class="input-field" style="font-size:11px; font-family:monospace; resize:vertical; margin-bottom:12px;"></textarea>
+        <button onclick="submitPasteJSON()" class="btn-gold" style="width:100%;">Validate &amp; Restore</button>
+      `);
+    }
+
+    function submitPasteJSON() {
+      const raw = (document.getElementById('pasteJsonInput')?.value || '').trim();
+      if (!raw) { showToast('Please paste your JSON backup first.'); return; }
+      confirmAndRestoreBackup(raw);
+    }
+
+    function requestResetStep1() {
+      openConfirm(
+        'Reset All Data?',
+        'This will permanently erase all Japa sessions, Sankalps, and custom tithis. Download or Copy a JSON backup first!',
+        'Continue',
+        () => {
+          openConfirm(
+            'Final Confirmation',
+            'Are you 100% sure you want to wipe all local Sadhana data?',
+            'Erase Everything',
+            () => {
+              state = cloneObj(DEFAULT_STATE);
+              saveState();
+              panchangCache.clear();
+              upcoming35Cache.clear();
+              closeModal();
+              renderCurrentTab();
+              showToast('All data reset');
+            }
+          );
+        }
+      );
+    }
+
+    /* =========================================================================
+     * 15. NAVIGATION, INTERACTIONS & SAFE INITIALIZATION
+     * ========================================================================= */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setActiveMantra(m) {
+      state.activeMantra = m === 'krishna' ? 'krishna' : 'om';
+      saveState();
+      renderCurrentTab();
+    }
+
+    function setCity(ck) {
+      if (!CITIES[ck]) return;
+      state.settings.city = ck;
+      saveState();
+      updateHeader();
+      checkAndSendTomorrowAlert();
+      renderCurrentTab();
+      showToast(`Panchang switched to ${CITIES[ck].name} IST`);
+    }
+
+    function cycleCity() {
+      const idx = CITY_ORDER.indexOf(state.settings.city);
+      setCity(CITY_ORDER[(idx + 1) % CITY_ORDER.length]);
+    }
+
+    function setInsightsMode(m) { insightsMode = m; renderCurrentTab(); }
+    function setInsightsMantra(m) { insightsMantra = m; renderCurrentTab(); }
+    function shiftCalMonth(delta) {
+      insightsCalMonth += delta;
+      if (insightsCalMonth < 0) { insightsCalMonth = 11; insightsCalYear--; }
+      if (insightsCalMonth > 11) { insightsCalMonth = 0; insightsCalYear++; }
+      renderCurrentTab();
+    }
+    function selectCalDay(dk) { selectedCalDate = dk; renderCurrentTab(); }
+    function setPanchangFilter(f) { panchangFilter = f; renderCurrentTab(); }
+    function setAwardsFilter(f) { awardsFilter = f; renderCurrentTab(); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function updateHeader() {
+      const dateEl = document.getElementById('headerDate');
+      const cityEl = document.getElementById('headerCityName');
+      if (dateEl) dateEl.textContent = formatReadableDate(getTodayKey());
+      if (cityEl) cityEl.textContent = (CITIES[state.settings.city] || CITIES.nanded).name;
+    }
+
+    function renderCurrentTab() {
+      const main = document.getElementById('mainContent');
+      if (!main) return;
+      updateHeader();
+      try {
+        if (currentTab === 'home') main.innerHTML = renderHome();
+        else if (currentTab === 'insights') main.innerHTML = renderInsights();
+        else if (currentTab === 'panchang') main.innerHTML = renderPanchang();
+        else if (currentTab === 'awards') main.innerHTML = renderAwards();
+        else if (currentTab === 'more') main.innerHTML = renderMore();
+      } catch (err) {
+        console.error('Render error:', err);
+        main.innerHTML = `
+          <div class="card" style="border-color:rgba(239,68,68,0.5);">
+            <div style="font-size:15px; font-weight:900; color:#FCA5A5;">Display Error Recovered</div>
+            <div style="font-size:12px; color:#CBD5E1; margin:6px 0 12px;">${escHtml(err.message || 'Unknown error')}</div>
+            <button onclick="renderCurrentTab()" class="btn-gold">Retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function initApp() {
+      state = loadState();
+      evaluateSankalp('asharamayan');
+      evaluateSankalp('tratak');
+      saveState();
+      updateHeader();
+      renderCurrentTab();
+      checkAndSendTomorrowAlert();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
