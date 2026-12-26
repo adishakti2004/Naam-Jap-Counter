@@ -2199,6 +2199,7 @@
         { id: 'om_7d',   cat: 'omkar', icon: '🔥', title: '7-Day Niyam',       desc: '7 strict days of 120 Malas',    rarity: 'COMMON',    val: omBest, target: 7 },
         { id: 'om_21d',  cat: 'omkar', icon: '✨', title: '21-Day Habit',      desc: '21 strict days unbroken',       rarity: 'COMMON',    val: omBest, target: 21 },
         { id: 'om_49d',  cat: 'omkar', icon: '🔱', title: '7 Weeks Omkar',     desc: '49 strict days (7 weeks)',      rarity: 'RARE',      val: omBest, target: 49 },
+        { id: 'om_70d',  cat: 'omkar', icon: '🌟', title: '10-Week Sadhak',    desc: '70 strict days (10 weeks)',     rarity: 'RARE',      val: omBest, target: 70 },
         { id: 'om_90d',  cat: 'omkar', icon: '☀️', title: '3 Months Omkar',    desc: '90 strict days (3 months)',     rarity: 'EPIC',      val: omBest, target: 90 },
         { id: 'om_180d', cat: 'omkar', icon: '👑', title: '6 Months Omkar',    desc: '180 strict days (6 months)',    rarity: 'EPIC',      val: omBest, target: 180 },
         { id: 'om_365d', cat: 'omkar', icon: '🕉️', title: '1 Year Omkar',      desc: '365 strict days (1 full year)', rarity: 'LEGENDARY', val: omBest, target: 365 },
@@ -2249,6 +2250,40 @@
       const ashEval = evaluateSankalp('asharamayan');
       const trEval  = evaluateSankalp('tratak');
       const todayDay = state.days[todayKey] || { sessions: [], asharamayan: false, tratak: false };
+
+      // Next Omkar Strict Streak Milestone for Home Strict Streak card
+      const OMKAR_STREAK_MILESTONES = [
+        { days: 7,   short: '1-Wk'  },
+        { days: 21,  short: '3-Wk'  },
+        { days: 49,  short: '7-Wk'  },
+        { days: 70,  short: '10-Wk' },
+        { days: 90,  short: '3-Mo'  },
+        { days: 180, short: '6-Mo'  },
+        { days: 365, short: '1-Yr'  },
+      ];
+      const nextMilestone = OMKAR_STREAK_MILESTONES.find((m) => m.days > streaks.strictCurrent);
+      let nextMilestoneHtml = '';
+      if (nextMilestone) {
+        const daysLeft = nextMilestone.days - streaks.strictCurrent;
+        const mPct = Math.min(100, Math.round((streaks.strictCurrent / nextMilestone.days) * 100));
+        nextMilestoneHtml = `
+          <div style="width:100%; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px;">
+            <div class="row-between" style="font-size:10px; font-weight:800; margin-bottom:4px;">
+              <span style="color:#94A3B8;">Next: ${nextMilestone.short}</span>
+              <span style="color:#FDE68A;">${daysLeft}d left</span>
+            </div>
+            <div class="progress-track" style="height:4px;">
+              <div class="progress-bar" style="width:${Math.max(mPct, streaks.strictCurrent > 0 ? 6 : 0)}%;"></div>
+            </div>
+          </div>
+        `;
+      } else {
+        nextMilestoneHtml = `
+          <div style="width:100%; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px; font-size:10px; font-weight:800; color:#6EE7B7;">
+            All Milestones Unlocked! ✨
+          </div>
+        `;
+      }
 
       // Panchang alert banner (Today or Tomorrow 1-Day Advance)
       const events = scanUpcoming35Days(todayKey, state.settings.city);
@@ -2420,9 +2455,7 @@
                 <div class="streak-num">${streaks.strictCurrent}</div>
                 <div style="font-size:11px; font-weight:700; color:#CBD5E1; margin-top:4px;">Strict Days</div>
               </div>
-              <div style="width:100%; border-top:1px solid rgba(148,163,184,0.16); padding-top:8px; font-size:11px; color:#94A3B8;">
-                Best: <b style="color:#FDE68A;">${streaks.strictBest}d</b>
-              </div>
+              ${nextMilestoneHtml}
             </div>
           </div>
 
@@ -2512,24 +2545,23 @@
         const maxBar = Math.max(...last7.map((d) => d.val), 100);
         // Exact shared scale for BOTH bars AND goal line!
         const maxScale = showGoalLine
-          ? Math.max(goal * 1.18, maxBar * 1.12)
+          ? Math.max(goal * 1.18, maxBar * 1.15)
           : Math.max(maxBar * 1.18, 108);
-
         const goalBottomPct = showGoalLine ? Math.min(96, (goal / maxScale) * 100) : 0;
 
         const barsHtml = last7.map((d) => {
-          const hPct = d.val > 0 ? Math.max(4, Math.min(100, (d.val / maxScale) * 100)) : 2;
-          let bg = 'rgba(148,163,184,0.18)';
-          if (d.val > 0) {
-            if (insightsMantra === 'krishna') {
-              bg = 'linear-gradient(180deg, #2DD4BF 0%, #0D9488 100%)';
-            } else if (d.val > goal) {
-              bg = 'linear-gradient(180deg, #FBBF24 0%, #10B981 100%)';
-            } else if (d.val >= goal) {
-              bg = 'linear-gradient(180deg, #34D399 0%, #059669 100%)';
-            } else {
-              bg = 'linear-gradient(180deg, #F59E0B 0%, #B45309 100%)';
-            }
+          const hPct = d.val > 0 ? Math.max(4, Math.min(98, (d.val / maxScale) * 100)) : 2;
+          let bg = 'rgba(148,163,184,0.22)';
+          if (insightsMantra === 'krishna') {
+            bg = d.val > 0 ? 'linear-gradient(180deg, #2DD4BF, #0D9488)' : 'rgba(148,163,184,0.16)';
+          } else if (d.val > goal) {
+            bg = 'linear-gradient(180deg, #FBBF24, #10B981)';
+          } else if (d.val >= goal) {
+            bg = 'linear-gradient(180deg, #34D399, #059669)';
+          } else if (d.val > 0) {
+            bg = 'linear-gradient(180deg, #F59E0B, #B45309)';
+          } else if (d.dk < todayKey) {
+            bg = 'rgba(239,68,68,0.45)';
           }
           return `
             <div class="chart-col">
@@ -2606,7 +2638,7 @@
         const allLoggedKeys = Object.keys(state.days).filter(isValidDateKey).sort();
         const firstEverKey = allLoggedKeys[0] || todayKey;
 
-        let monthSum = 0, monthAsh = 0, monthTr = 0, elapsedDays = 0;
+        let monthSum = 0, monthAsh = 0, monthTr = 0, monthMet = 0, elapsedDays = 0;
         let cellsHtml = '';
         for (let i = 0; i < firstDay; i++) cellsHtml += `<div></div>`;
 
@@ -2620,18 +2652,9 @@
           monthSum += val;
           if (ash) monthAsh++;
           if (tr) monthTr++;
-          if (!isFuture) elapsedDays++;
-
-          let cls = '';
-          if (isFuture) {
-            cls = 'future';
-          } else if (insightsMantra === 'krishna') {
-            if (val > 0) cls = 'kr-active';
-          } else {
-            if (val > goal) cls = 'extra';
-            else if (val >= goal) cls = 'met';
-            else if (val > 0) cls = 'partial';
-            else if (dk >= firstEverKey && dk < todayKey) cls = 'missed';
+          if (!isFuture) {
+            elapsedDays++;
+            if (val >= goal) monthMet++;
           }
 
           cellsHtml += `
@@ -2693,6 +2716,14 @@
             <div class="card card-tight">
               <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Daily Average</div>
               <div style="font-size:21px; font-weight:900; color:#6EE7B7; margin-top:4px;">${fmtIN(elapsedDays ? Math.round(monthSum / elapsedDays) : 0)}</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Best Strict Streak</div>
+              <div style="font-size:21px; font-weight:900; color:#FDE68A; margin-top:4px;">${streaks.strictBest} days</div>
+            </div>
+            <div class="card card-tight">
+              <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Completion Rate</div>
+              <div style="font-size:21px; font-weight:900; color:#5EEAD4; margin-top:4px;">${elapsedDays ? Math.round((monthMet / elapsedDays) * 100) : 0}%</div>
             </div>
             <div class="card card-tight">
               <div style="font-size:10px; font-weight:800; color:#94A3B8; text-transform:uppercase;">Asharamayan</div>
