@@ -2657,6 +2657,21 @@
             if (val >= goal) monthMet++;
           }
 
+          let cls = '';
+          if (isFuture) {
+            cls = 'future';
+          } else if (insightsMantra === 'krishna') {
+            cls = val > 0 ? 'kr-active' : '';
+          } else if (val > goal) {
+            cls = 'extra';
+          } else if (val >= goal) {
+            cls = 'met';
+          } else if (val > 0) {
+            cls = 'partial';
+          } else if (dk >= firstEverKey && dk < todayKey) {
+            cls = 'missed';
+          }
+
           cellsHtml += `
             <button onclick="selectCalDay('${dk}')" class="cal-cell ${cls} ${dk === todayKey ? 'today' : ''} ${dk === selectedCalDate ? 'selected' : ''}">
               <span>${day}</span>
